@@ -1,0 +1,22 @@
+﻿using System.Windows;
+using System.Windows.Controls;
+
+namespace ClipClue.Pages {
+    public partial class HomePage : Page {
+        public HomePage() {
+            InitializeComponent();
+        }
+
+        private void PlayButton_Click(object sender, RoutedEventArgs e) {
+            NavigationService.Navigate(new PlayPage());
+        }
+
+        private void EditSongsButton_Click(object sender, RoutedEventArgs e) {
+            NavigationService.Navigate(new EditSongsPage());
+        }
+
+        private void EditAlbumsButton_Click(object sender, RoutedEventArgs e) {
+            NavigationService.Navigate(new EditAlbumsPage());
+        }
+    }
+}
