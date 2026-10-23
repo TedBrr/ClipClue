@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Reflection.Metadata;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClipClue {
@@ -21,7 +22,7 @@ namespace ClipClue {
     public class Song {
         public int Id { get; set; }
         public string Title { get; set; } = string.Empty;
-        public string FilePath { get; set; } = string.Empty;
+        public Blob songData { get; set; }
 
         // Foreign Key
         public int AlbumId { get; set; }
