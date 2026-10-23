@@ -15,20 +15,82 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Text="🎵 Song Management" FontSize="24" FontWeight="Bold" Foreground="#FF1F2937" Margin="0,0,0,15"/>
+        <!-- Header & Add Song Button -->
+        <Grid Grid.Row="0" Margin="0,0,0,15">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="🎵 Song Management" FontSize="24" FontWeight="Bold" Foreground="#FF1F2937" VerticalAlignment="Center"/>
+            <Button Grid.Column="1" Content="+ Add MP3 Song(s)" Click="AddSongButton_Click" Width="140" Height="35" Background="#FF2563EB" Foreground="White" FontWeight="Bold" Cursor="Hand"/>
+        </Grid>
 
         <DataGrid x:Name="SongsDataGrid" Grid.Row="1" AutoGenerateColumns="False" 
-                  CanUserAddRows="True" CanUserDeleteRows="True"
+                  CanUserAddRows="False" CanUserDeleteRows="False"
                   Background="White" BorderBrush="#FFD1D5DB" GridLinesVisibility="Horizontal" SelectionChanged="SongsDataGrid_SelectionChanged">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="ID" Binding="{Binding Id}" IsReadOnly="True" Width="50"/>
-                <DataGridTextColumn Header="Song Title" Binding="{Binding Title, UpdateSourceTrigger=PropertyChanged}" Width="2*"/>
 
-                <!-- Album Dropdown Template Column -->
+                <!-- Song Title Column with Red "empty" Fallback -->
+                <DataGridTemplateColumn Header="Song Title" Width="2*">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <TextBlock VerticalAlignment="Center" Margin="5,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="{Binding Title}"/>
+                                        <Setter Property="Foreground" Value="#FF1F2937"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Title}" Value="">
+                                                <Setter Property="Text" Value="empty"/>
+                                                <Setter Property="Foreground" Value="Red"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Title}" Value="{x:Null}">
+                                                <Setter Property="Text" Value="empty"/>
+                                                <Setter Property="Foreground" Value="Red"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Title}" Value="empty">
+                                                <Setter Property="Foreground" Value="Red"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                    <DataGridTemplateColumn.CellEditingTemplate>
+                        <DataTemplate>
+                            <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellEditingTemplate>
+                </DataGridTemplateColumn>
+
+                <!-- Album Dropdown Template Column with Red "empty" Fallback -->
                 <DataGridTemplateColumn Header="Album" Width="150">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
-                            <TextBlock Text="{Binding Album.Title}" VerticalAlignment="Center" Margin="5,0"/>
+                            <TextBlock VerticalAlignment="Center" Margin="5,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="{Binding Album.Title}"/>
+                                        <Setter Property="Foreground" Value="#FF1F2937"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Album}" Value="{x:Null}">
+                                                <Setter Property="Text" Value="empty"/>
+                                                <Setter Property="Foreground" Value="Red"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Album.Title}" Value="">
+                                                <Setter Property="Text" Value="empty"/>
+                                                <Setter Property="Foreground" Value="Red"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Album.Title}" Value="{x:Null}">
+                                                <Setter Property="Text" Value="empty"/>
+                                                <Setter Property="Foreground" Value="Red"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                     <DataGridTemplateColumn.CellEditingTemplate>
@@ -41,7 +103,18 @@
                     </DataGridTemplateColumn.CellEditingTemplate>
                 </DataGridTemplateColumn>
 
-                <DataGridTextColumn Header="File Path" Binding="{Binding FilePath, UpdateSourceTrigger=PropertyChanged}" Width="3*"/>
+                <!-- Actions Column (Play, Pause, & Delete Bin Icon) -->
+                <DataGridTemplateColumn Header="Actions" Width="140">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Button Content="▶" Click="PlaySong_Click" Width="28" Height="25" Margin="0,0,4,0" Cursor="Hand" ToolTip="Play Song"/>
+                                <Button Content="⏸" Click="PauseSong_Click" Width="28" Height="25" Margin="0,0,6,0" Cursor="Hand" ToolTip="Pause Song"/>
+                                <Button Content="🗑️" Click="DeleteSong_Click" Width="28" Height="25" Cursor="Hand" ToolTip="Delete Song"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
             </DataGrid.Columns>
         </DataGrid>
 

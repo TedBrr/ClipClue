@@ -1,7 +1,10 @@
 ﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.IO;
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Navigation;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,6 +12,7 @@ namespace ClipClue.Pages {
     public partial class EditSongsPage : Page, INotifyPropertyChanged {
         private AppDbContext _context = new();
         private ObservableCollection<Album> _albumsList = new();
+        private MediaPlayer _mediaPlayer = new();
 
         public ObservableCollection<Album> AlbumsList {
             get => _albumsList;
@@ -28,8 +32,136 @@ namespace ClipClue.Pages {
             _context.Albums.Load();
             AlbumsList = _context.Albums.Local.ToObservableCollection();
 
-            _context.Songs.Load();
+            _context.Songs.Include(s => s.Album).Load();
             SongsDataGrid.ItemsSource = _context.Songs.Local.ToObservableCollection();
+        }
+
+        private void AddSongButton_Click(object sender, RoutedEventArgs e) {
+            Microsoft.Win32.OpenFileDialog dlg = new() {
+                Filter = "MP3 Files (*.mp3)|*.mp3|All Files (*.*)|*.*",
+                Multiselect = true
+            };
+
+            if (dlg.ShowDialog() == true) {
+                foreach (string filePath in dlg.FileNames) {
+                    byte[] songData = File.ReadAllBytes(filePath);
+
+                    var (metaTitle, metaAlbum) = ExtractMp3Metadata(filePath);
+                    string songTitle = string.IsNullOrWhiteSpace(metaTitle) ? "empty" : metaTitle;
+
+                    int? albumId = null;
+                    if (!string.IsNullOrWhiteSpace(metaAlbum)) {
+                        string lowerMetaAlbum = metaAlbum.ToLower();
+                        var existingAlbum = _context.Albums.Local.FirstOrDefault(a => a.Title.Equals(metaAlbum, StringComparison.OrdinalIgnoreCase))
+                                          ?? _context.Albums.FirstOrDefault(a => a.Title.ToLower() == lowerMetaAlbum);
+
+                        if (existingAlbum != null) {
+                            albumId = existingAlbum.Id;
+                        } else {
+                            var newAlbum = new Album { Title = metaAlbum };
+                            _context.Albums.Add(newAlbum);
+                            _context.SaveChanges();
+                            albumId = newAlbum.Id;
+                        }
+                    }
+
+                    var newSong = new Song {
+                        Title = songTitle,
+                        SongData = songData,
+                        AlbumId = albumId
+                    };
+
+                    _context.Songs.Add(newSong);
+                }
+
+                _context.SaveChanges();
+                SongsDataGrid.Items.Refresh();
+            }
+        }
+
+        private static (string title, string album) ExtractMp3Metadata(string filePath) {
+            try {
+                byte[] bytes = File.ReadAllBytes(filePath);
+                string title = string.Empty;
+                string album = string.Empty;
+
+                // Check ID3v2 at start
+                if (bytes.Length > 10 && bytes[0] == 'I' && bytes[1] == 'D' && bytes[2] == '3') {
+                    int size = (bytes[6] << 21) | (bytes[7] << 14) | (bytes[8] << 7) | bytes[9];
+                    int cursor = 10;
+                    while (cursor < size + 10 && cursor < bytes.Length - 10) {
+                        string frameId = Encoding.ASCII.GetString(bytes, cursor, 4);
+                        int frameSize = (bytes[cursor + 4] << 24) | (bytes[cursor + 5] << 16) | (bytes[cursor + 6] << 8) | bytes[cursor + 7];
+                        if (frameSize <= 0 || cursor + 10 + frameSize > bytes.Length) break;
+
+                        if (frameId == "TIT2" || frameId == "TT2") {
+                            int encoding = bytes[cursor + 10];
+                            Encoding enc = encoding == 1 ? Encoding.Unicode : Encoding.UTF8;
+                            title = enc.GetString(bytes, cursor + 11, frameSize - 1).Trim('\0', ' ');
+                        } else if (frameId == "TALB" || frameId == "TAL") {
+                            int encoding = bytes[cursor + 10];
+                            Encoding enc = encoding == 1 ? Encoding.Unicode : Encoding.UTF8;
+                            album = enc.GetString(bytes, cursor + 11, frameSize - 1).Trim('\0', ' ');
+                        }
+                        cursor += 10 + frameSize;
+                    }
+                }
+
+                // Check ID3v1 at end if needed
+                if (string.IsNullOrWhiteSpace(title) || string.IsNullOrWhiteSpace(album)) {
+                    if (bytes.Length >= 128) {
+                        int tagStart = bytes.Length - 128;
+                        if (bytes[tagStart] == 'T' && bytes[tagStart + 1] == 'A' && bytes[tagStart + 2] == 'G') {
+                            if (string.IsNullOrWhiteSpace(title)) {
+                                title = Encoding.Default.GetString(bytes, tagStart + 3, 30).Trim('\0', ' ');
+                            }
+                            if (string.IsNullOrWhiteSpace(album)) {
+                                album = Encoding.Default.GetString(bytes, tagStart + 63, 30).Trim('\0', ' ');
+                            }
+                        }
+                    }
+                }
+
+                return (string.IsNullOrWhiteSpace(title) ? string.Empty : title, string.IsNullOrWhiteSpace(album) ? string.Empty : album);
+            } catch {
+                return (string.Empty, string.Empty);
+            }
+        }
+
+        private void PlaySong_Click(object sender, RoutedEventArgs e) {
+            if (sender is Button btn && btn.DataContext is Song song) {
+                if (song.SongData == null || song.SongData.Length == 0) {
+                    MessageBox.Show("Song data blob is empty.", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+
+                try {
+                    string tempFile = Path.Combine(Path.GetTempPath(), $"clipclue_{Guid.NewGuid()}.mp3");
+                    File.WriteAllBytes(tempFile, song.SongData);
+                    _mediaPlayer.Open(new Uri(tempFile));
+                    _mediaPlayer.Play();
+                } catch (Exception ex) {
+                    MessageBox.Show($"Error playing audio: {ex.Message}", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+        }
+
+        private void PauseSong_Click(object sender, RoutedEventArgs e) {
+            try {
+                _mediaPlayer.Pause();
+            } catch (Exception ex) {
+                MessageBox.Show($"Error pausing audio: {ex.Message}", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void DeleteSong_Click(object sender, RoutedEventArgs e) {
+            if (sender is Button btn && btn.DataContext is Song song) {
+                MessageBoxResult result = MessageBox.Show($"Are you sure you want to delete '{song.Title}'?", "Confirm Delete", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                if (result == MessageBoxResult.Yes) {
+                    _context.Songs.Remove(song);
+                    _context.SaveChanges();
+                }
+            }
         }
 
         private void SaveButton_Click(object sender, RoutedEventArgs e) {
@@ -38,6 +170,7 @@ namespace ClipClue.Pages {
         }
 
         private void BackButton_Click(object sender, RoutedEventArgs e) {
+            _mediaPlayer?.Close();
             _context?.Dispose();
             NavigationService.GoBack();
         }
@@ -46,14 +179,6 @@ namespace ClipClue.Pages {
         protected void OnPropertyChanged(string propertyName) =>
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 
-        private void SongsDataGrid_SelectionChanged(object sender, SelectionChangedEventArgs e) {
-            _context.Database.EnsureCreated();
-
-            _context.Albums.Load();
-            AlbumsList = _context.Albums.Local.ToObservableCollection();
-
-            _context.Songs.Load();
-            SongsDataGrid.ItemsSource = _context.Songs.Local.ToObservableCollection();
-        }
+        private void SongsDataGrid_SelectionChanged(object sender, SelectionChangedEventArgs e) { }
     }
 }
