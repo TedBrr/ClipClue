@@ -178,9 +178,19 @@ namespace ClipClue.Pages {
         }
 
         private void BackButton_Click(object sender, RoutedEventArgs e) {
-            _mediaPlayer?.Close();
-            _context?.Dispose();
             NavigationService.GoBack();
+        }
+
+        private void Page_Unloaded(object sender, RoutedEventArgs e) {
+            try {
+                _mediaPlayer?.Close();
+                if (_context != null) {
+                    _context.ChangeTracker.Clear();
+                    _context.Dispose();
+                }
+            } catch {
+                // Suppress any disposal race conditions
+            }
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

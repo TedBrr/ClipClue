@@ -6,7 +6,8 @@
       xmlns:local="clr-namespace:ClipClue.Pages"
       mc:Ignorable="d" 
       d:DesignHeight="450" d:DesignWidth="800"
-      Title="EditSongsPage">
+      Title="EditSongsPage"
+      Unloaded="Page_Unloaded">
 
     <Grid Background="#FFF3F4F6" Margin="20">
         <Grid.RowDefinitions>
