@@ -1,6 +1,8 @@
-﻿using System.Collections.ObjectModel;
+﻿using System;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
@@ -32,6 +34,7 @@ namespace ClipClue.Pages {
             _context.Albums.Load();
             AlbumsList = _context.Albums.Local.ToObservableCollection();
 
+            // Loads ONLY lightweight metadata (Titles & Albums) into RAM — NO audio blobs!
             _context.Songs.Include(s => s.Album).Load();
             SongsDataGrid.ItemsSource = _context.Songs.Local.ToObservableCollection();
         }
@@ -67,8 +70,8 @@ namespace ClipClue.Pages {
 
                     var newSong = new Song {
                         Title = songTitle,
-                        SongData = songData,
-                        AlbumId = albumId
+                        AlbumId = albumId,
+                        SongBlob = new SongBlob { Data = songData }
                     };
 
                     _context.Songs.Add(newSong);
@@ -130,14 +133,16 @@ namespace ClipClue.Pages {
 
         private void PlaySong_Click(object sender, RoutedEventArgs e) {
             if (sender is Button btn && btn.DataContext is Song song) {
-                if (song.SongData == null || song.SongData.Length == 0) {
-                    MessageBox.Show("Song data blob is empty.", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    return;
-                }
-
                 try {
+                    // Fetch ONLY this song's audio blob from the database on-demand
+                    var blobRecord = _context.SongBlobs.FirstOrDefault(b => b.SongId == song.Id);
+                    if (blobRecord == null || blobRecord.Data == null || blobRecord.Data.Length == 0) {
+                        MessageBox.Show("Song audio data is missing from the database.", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
+                    }
+
                     string tempFile = Path.Combine(Path.GetTempPath(), $"clipclue_{Guid.NewGuid()}.mp3");
-                    File.WriteAllBytes(tempFile, song.SongData);
+                    File.WriteAllBytes(tempFile, blobRecord.Data);
                     _mediaPlayer.Open(new Uri(tempFile));
                     _mediaPlayer.Play();
                 } catch (Exception ex) {
@@ -158,6 +163,9 @@ namespace ClipClue.Pages {
             if (sender is Button btn && btn.DataContext is Song song) {
                 MessageBoxResult result = MessageBox.Show($"Are you sure you want to delete '{song.Title}'?", "Confirm Delete", MessageBoxButton.YesNo, MessageBoxImage.Warning);
                 if (result == MessageBoxResult.Yes) {
+                    var blob = _context.SongBlobs.FirstOrDefault(b => b.SongId == song.Id);
+                    if (blob != null) _context.SongBlobs.Remove(blob);
+
                     _context.Songs.Remove(song);
                     _context.SaveChanges();
                 }

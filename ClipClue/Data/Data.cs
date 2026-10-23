@@ -1,10 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 
 namespace ClipClue {
     public class AppDbContext : DbContext {
         public DbSet<Song> Songs => Set<Song>();
+        public DbSet<SongBlob> SongBlobs => Set<SongBlob>();
         public DbSet<Album> Albums => Set<Album>();
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) {
@@ -22,10 +21,18 @@ namespace ClipClue {
     public class Song {
         public int Id { get; set; }
         public string Title { get; set; } = string.Empty;
-        public byte[] SongData { get; set; } = Array.Empty<byte>();
 
         // Foreign Key
         public int? AlbumId { get; set; }
         public Album? Album { get; set; }
+
+        public SongBlob? SongBlob { get; set; }
+    }
+
+    public class SongBlob {
+        public int Id { get; set; }
+        public int SongId { get; set; }
+        public byte[] Data { get; set; } = Array.Empty<byte>();
+        public Song? Song { get; set; }
     }
 }
