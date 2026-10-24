@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Navigation;
 using Microsoft.EntityFrameworkCore;
 
@@ -47,6 +48,14 @@ namespace ClipClue.Pages {
             }
         }
 
+        private void AutoSave() {
+            try {
+                _context.SaveChanges();
+            } catch (Exception ex) {
+                MessageBox.Show($"Error auto-saving changes: {ex.Message}", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
         private void AddAlbumButton_Click(object sender, RoutedEventArgs e) {
             string baseTitle = "New Album";
             string uniqueTitle = baseTitle;
@@ -63,6 +72,7 @@ namespace ClipClue.Pages {
             var vm = new AlbumViewModel(newAlbum);
             _albumsList.Add(vm);
             UpdateAlbumCount();
+            AutoSave();
         }
 
         private void DeleteAlbum_Click(object sender, RoutedEventArgs e) {
@@ -77,6 +87,7 @@ namespace ClipClue.Pages {
                     _context.Albums.Remove(avm.AlbumEntity);
                     _albumsList.Remove(avm);
                     UpdateAlbumCount();
+                    AutoSave();
                 }
             }
         }
@@ -87,8 +98,34 @@ namespace ClipClue.Pages {
             }
         }
 
+        private void SongListBox_DragEnter(object sender, DragEventArgs e) {
+            if (sender is ListBox listBox) {
+                // Live view highlight when a dragged item enters the list box area
+                listBox.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EEF2FF"));
+                listBox.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4F46E5"));
+                listBox.BorderThickness = new Thickness(2);
+            }
+        }
+
+        private void SongListBox_DragLeave(object sender, DragEventArgs e) {
+            if (sender is ListBox listBox) {
+                // Revert highlight when item leaves list box area
+                listBox.Background = Brushes.White;
+                listBox.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#E5E7EB"));
+                listBox.BorderThickness = new Thickness(1);
+            }
+        }
+
+        private void SongListBox_DragOver(object sender, DragEventArgs e) {
+            e.Effects = DragDropEffects.Move;
+            e.Handled = true;
+        }
+
         private void SongListBox_Drop(object sender, DragEventArgs e) {
             if (sender is ListBox targetListBox && targetListBox.DataContext is AlbumViewModel targetAlbumVm) {
+                // Reset styling back to normal
+                SongListBox_DragLeave(targetListBox, e);
+
                 if (e.Data.GetData(typeof(Song)) is Song draggedSong) {
                     // Find source album view model
                     AlbumViewModel? sourceAlbumVm = _albumsList.FirstOrDefault(a => a.Songs.Contains(draggedSong));
@@ -99,23 +136,21 @@ namespace ClipClue.Pages {
 
                         // Update entity relationship using AlbumId
                         draggedSong.AlbumId = targetAlbumVm.Id;
+
+                        // Auto-save changes when an item has been moved
+                        AutoSave();
                     }
                 }
             }
         }
 
-        private void SaveButton_Click(object sender, RoutedEventArgs e) {
-            try {
-                _context.SaveChanges();
-
-                // Update original titles after successful save
-                foreach (var avm in _albumsList) {
+        private void AlbumTitle_LostFocus(object sender, RoutedEventArgs e) {
+            if (sender is TextBox textBox && textBox.DataContext is AlbumViewModel avm) {
+                if (avm.Title != avm.OriginalTitle) {
                     avm.OriginalTitle = avm.Title;
+                    // Auto-save changes when title has finished being changed
+                    AutoSave();
                 }
-
-                MessageBox.Show("Album changes saved successfully!", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Information);
-            } catch (Exception ex) {
-                MessageBox.Show($"Error saving changes: {ex.Message}", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 

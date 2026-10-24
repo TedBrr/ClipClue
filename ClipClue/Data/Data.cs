@@ -12,8 +12,6 @@ namespace ClipClue {
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder) {
-            // Configure Id as the primary key for Album
-            modelBuilder.Entity<Album>().HasKey(a => a.Id);
 
             // Configure Song primary key and Album relationship using AlbumId
             modelBuilder.Entity<Song>().HasKey(s => s.Title);

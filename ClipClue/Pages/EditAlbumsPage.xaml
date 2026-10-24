@@ -131,7 +131,8 @@
                                             <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" 
                                                      FontSize="15" FontWeight="Bold" Foreground="#1F2937" 
                                                      VerticalContentAlignment="Center" Padding="8,6"
-                                                     Background="White" BorderBrush="#D1D5DB" BorderThickness="1"/>
+                                                     Background="White" BorderBrush="#D1D5DB" BorderThickness="1"
+                                                     LostFocus="AlbumTitle_LostFocus"/>
                                             <Button Grid.Column="1" Content="🗑️ Delete" Click="DeleteAlbum_Click" 
                                                     Height="32" Padding="10,0" Margin="8,0,0,0" Cursor="Hand" 
                                                     ToolTip="Delete Album (Only empty albums can be deleted)"
@@ -147,6 +148,9 @@
                                                  DisplayMemberPath="Title"
                                                  AllowDrop="True"
                                                  PreviewMouseLeftButtonDown="SongListBox_PreviewMouseLeftButtonDown"
+                                                 DragEnter="SongListBox_DragEnter"
+                                                 DragLeave="SongListBox_DragLeave"
+                                                 DragOver="SongListBox_DragOver"
                                                  Drop="SongListBox_Drop"
                                                  Background="White" BorderBrush="#E5E7EB" BorderThickness="1"
                                                  ScrollViewer.VerticalScrollBarVisibility="Auto"
@@ -163,12 +167,7 @@
 
                 <!-- Footer Action Buttons -->
                 <Grid Grid.Row="3" Margin="0,20,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <Button Grid.Column="0" Content="← Back to Menu" Click="BackButton_Click" Style="{StaticResource OutlineButtonStyle}"/>
-                    <Button Grid.Column="1" Content="Save Changes" Click="SaveButton_Click" Style="{StaticResource ModernButtonStyle}" HorizontalAlignment="Right" Width="130"/>
+                    <Button Content="← Back to Menu" Click="BackButton_Click" Style="{StaticResource OutlineButtonStyle}" HorizontalAlignment="Left"/>
                 </Grid>
             </Grid>
         </Border>
