@@ -12,20 +12,18 @@ namespace ClipClue {
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder) {
-
-            // Configure Song primary key and Album relationship using AlbumId
-            modelBuilder.Entity<Song>().HasKey(s => s.Title);
+            // Configure the Album relationship using AlbumId
             modelBuilder.Entity<Song>()
                 .HasOne<Album>()
                 .WithMany(a => a.Songs)
                 .HasForeignKey(s => s.AlbumId);
 
-            // Configure SongBlob primary key and 1-to-1 relationship with Song using SongTitle as foreign key
-            modelBuilder.Entity<SongBlob>().HasKey(sb => sb.SongTitle);
+            // Configure SongBlob primary key and 1-to-1 relationship with Song using SongId
+            modelBuilder.Entity<SongBlob>().HasKey(sb => sb.SongId);
             modelBuilder.Entity<SongBlob>()
                 .HasOne(sb => sb.Song)
                 .WithOne()
-                .HasForeignKey<SongBlob>(sb => sb.SongTitle);
+                .HasForeignKey<SongBlob>(sb => sb.SongId);
         }
     }
 
@@ -36,14 +34,14 @@ namespace ClipClue {
     }
 
     public class Song {
-        // Title is the Primary Key
+        public int Id { get; set; }
         public string Title { get; set; } = string.Empty;
         public int? AlbumId { get; set; }
     }
 
     public class SongBlob {
-        // SongTitle is the Primary Key
-        public string SongTitle { get; set; } = string.Empty;
+        // SongId is the Primary Key and Foreign Key
+        public int SongId { get; set; }
         public byte[] Data { get; set; } = Array.Empty<byte>();
         public Song? Song { get; set; }
     }

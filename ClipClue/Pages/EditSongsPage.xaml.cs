@@ -145,7 +145,7 @@ namespace ClipClue.Pages {
                     byte[] encryptedSongData = AudioSecurityHelper.Encrypt(rawSongData);
 
                     var newSong = new Song { Title = uniqueTitle, AlbumId = albumId };
-                    var newBlob = new SongBlob { SongTitle = uniqueTitle, Data = encryptedSongData };
+                    var newBlob = new SongBlob { Song = newSong, Data = encryptedSongData };
 
                     _context.Songs.Add(newSong);
                     _context.SongBlobs.Add(newBlob);
@@ -173,12 +173,12 @@ namespace ClipClue.Pages {
                         byte[] rawSongData = File.ReadAllBytes(dlg.FileName);
                         byte[] encryptedSongData = AudioSecurityHelper.Encrypt(rawSongData);
 
-                        // Find existing blob or create a new one if it doesn't exist
-                        var blobRecord = _context.SongBlobs.FirstOrDefault(b => b.SongTitle == song.Title);
+                        // Find existing blob using SongId or create a new one if it doesn't exist
+                        var blobRecord = _context.SongBlobs.FirstOrDefault(b => b.SongId == song.Id);
                         if (blobRecord != null) {
                             blobRecord.Data = encryptedSongData;
                         } else {
-                            var newBlob = new SongBlob { SongTitle = song.Title, Data = encryptedSongData };
+                            var newBlob = new SongBlob { SongId = song.Id, Data = encryptedSongData };
                             _context.SongBlobs.Add(newBlob);
                         }
 
@@ -246,8 +246,8 @@ namespace ClipClue.Pages {
                     // Stop any currently playing media
                     StopPlayback();
 
-                    // Fetch ONLY this song's audio blob from the database using SongTitle
-                    var blobRecord = _context.SongBlobs.FirstOrDefault(b => b.SongTitle == song.Title);
+                    // Fetch song audio blob from blob database using SongId
+                    var blobRecord = _context.SongBlobs.FirstOrDefault(b => b.SongId == song.Id);
                     if (blobRecord == null || blobRecord.Data == null || blobRecord.Data.Length == 0) {
                         MessageBox.Show("Song audio data is missing from the database.", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Warning);
                         return;
@@ -311,7 +311,7 @@ namespace ClipClue.Pages {
                 MessageBoxResult result = MessageBox.Show($"Are you sure you want to delete '{song.Title}'?", "Confirm Delete", MessageBoxButton.YesNo, MessageBoxImage.Warning);
                 if (result == MessageBoxResult.Yes) {
                     StopPlayback();
-                    var blob = _context.SongBlobs.FirstOrDefault(b => b.SongTitle == song.Title);
+                    var blob = _context.SongBlobs.FirstOrDefault(b => b.SongId == song.Id);
                     if (blob != null) _context.SongBlobs.Remove(blob);
 
                     _context.Songs.Remove(song);
@@ -339,9 +339,7 @@ namespace ClipClue.Pages {
                     _context.ChangeTracker.Clear();
                     _context.Dispose();
                 }
-            } catch {
-                // Suppress any disposal race conditions
-            }
+            } catch { }
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;
