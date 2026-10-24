@@ -87,7 +87,7 @@
                                Foreground="#111827" 
                                TextAlignment="Center"/>
 
-                    <TextBlock Text="Test your music knowledge with interactive clips" 
+                    <TextBlock Text="Guess the song or album from the clip!" 
                                FontSize="13" 
                                Foreground="#6B7280" 
                                TextAlignment="Center" 
