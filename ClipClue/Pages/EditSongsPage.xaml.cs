@@ -65,8 +65,20 @@ namespace ClipClue.Pages {
         }
 
         private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e) {
+            // Show or hide the clear 'X' button based on whether text is present
+            if (ClearSearchButton != null) {
+                ClearSearchButton.Visibility = string.IsNullOrEmpty(SearchTextBox.Text)
+                    ? Visibility.Collapsed
+                    : Visibility.Visible;
+            }
+
             _songsViewSource?.View.Refresh();
             UpdateSongCount();
+        }
+
+        private void ClearSearchButton_Click(object sender, RoutedEventArgs e) {
+            SearchTextBox.Text = string.Empty;
+            SearchTextBox.Focus();
         }
 
         private void UpdateSongCount() {

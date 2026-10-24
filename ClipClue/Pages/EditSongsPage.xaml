@@ -101,7 +101,12 @@
                     <!-- Search Box -->
                     <Border Grid.Column="0" Background="#F9FAFB" BorderBrush="#D1D5DB" BorderThickness="1" CornerRadius="6" Padding="8,6" Width="400" HorizontalAlignment="Left">
                         <Grid>
-                            <TextBlock Text="🔍 Search songs or albums..." Foreground="#9CA3AF" VerticalAlignment="Center" IsHitTestVisible="False" Margin="4,0,4,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0" Text="🔍 Search songs or albums..." Foreground="#9CA3AF" VerticalAlignment="Center" IsHitTestVisible="False" Margin="4,0,4,0">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Visibility" Value="Collapsed"/>
@@ -113,7 +118,11 @@
                                     </Style>
                                 </TextBlock.Style>
                             </TextBlock>
-                            <TextBox x:Name="SearchTextBox" TextChanged="SearchTextBox_TextChanged" Background="Transparent" BorderBrush="Transparent" BorderThickness="0" VerticalAlignment="Center" FontSize="13" Foreground="#1F2937"/>
+
+                            <TextBox x:Name="SearchTextBox" Grid.Column="0" TextChanged="SearchTextBox_TextChanged" Background="Transparent" BorderBrush="Transparent" BorderThickness="0" VerticalAlignment="Center" FontSize="13" Foreground="#1F2937"/>
+
+                            <!-- Clear Button -->
+                            <Button x:Name="ClearSearchButton" Grid.Column="1" Content="✕" Click="ClearSearchButton_Click" Width="20" Height="20" Background="Transparent" BorderBrush="Transparent" Foreground="#6B7280" Cursor="Hand" Visibility="Collapsed" VerticalAlignment="Center"/>
                         </Grid>
                     </Border>
 
