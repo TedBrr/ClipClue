@@ -83,10 +83,15 @@ namespace ClipClue.Pages {
                         }
                     }
 
+                    byte[] rawSongData = File.ReadAllBytes(filePath);
+
+                    // Encrypt the raw bytes before database insertion
+                    byte[] encryptedSongData = AudioSecurityHelper.Encrypt(rawSongData);
+
                     var newSong = new Song {
                         Title = songTitle,
                         AlbumId = albumId,
-                        SongBlob = new SongBlob { Data = songData, SongTitle = songTitle }
+                        SongBlob = new SongBlob { Data = encryptedSongData, SongTitle = songTitle }
                     };
 
                     _context.Songs.Add(newSong);
@@ -159,8 +164,11 @@ namespace ClipClue.Pages {
                         return;
                     }
 
-                    // Stream directly from memory byte array (no temp files created on disk)
-                    _audioStream = new MemoryStream(blobRecord.Data);
+                    // Decrypt the encrypted bytes back into playable MP3 bytes safely inside RAM
+                    byte[] decryptedMp3Bytes = AudioSecurityHelper.Decrypt(blobRecord.Data);
+
+                    // Stream directly from the decrypted memory byte array (No temp files on disk)
+                    _audioStream = new MemoryStream(decryptedMp3Bytes);
                     _mp3Reader = new Mp3FileReader(_audioStream);
 
                     // Calculate middle point, then back up 2.5 seconds to center the 5-second clip
