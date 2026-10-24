@@ -65,7 +65,7 @@
                 </DataGridTemplateColumn>
 
                 <!-- Album Dropdown Template Column with Red "empty" Fallback -->
-                <DataGridTemplateColumn Header="Album" Width="150">
+                <DataGridTemplateColumn Header="Album" Width="1.5*">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <TextBlock VerticalAlignment="Center" Margin="5,0">
@@ -94,8 +94,8 @@
                     </DataGridTemplateColumn.CellTemplate>
                     <DataGridTemplateColumn.CellEditingTemplate>
                         <DataTemplate>
-                            <ComboBox SelectedValue="{Binding AlbumId, UpdateSourceTrigger=PropertyChanged}"
-                                      SelectedValuePath="Id"
+                            <ComboBox SelectedValue="{Binding AlbumTitle, UpdateSourceTrigger=PropertyChanged}"
+                                      SelectedValuePath="Title"
                                       DisplayMemberPath="Title"
                                       ItemsSource="{Binding DataContext.AlbumsList, RelativeSource={RelativeSource AncestorType=Page}}"/>
                         </DataTemplate>
@@ -103,7 +103,7 @@
                 </DataGridTemplateColumn>
 
                 <!-- Actions Column (Play & Delete) -->
-                <DataGridTemplateColumn Header="Actions" Width="140">
+                <DataGridTemplateColumn Header="Actions" Width="100">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">

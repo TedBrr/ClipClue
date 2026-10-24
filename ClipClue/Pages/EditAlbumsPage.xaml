@@ -22,7 +22,6 @@
                   CanUserAddRows="True" CanUserDeleteRows="True"
                   Background="White" BorderBrush="#FFD1D5DB" GridLinesVisibility="Horizontal">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="ID" Binding="{Binding Id}" IsReadOnly="True" Width="50"/>
                 <DataGridTextColumn Header="Album Title" Binding="{Binding Title, UpdateSourceTrigger=PropertyChanged}" Width="*"/>
             </DataGrid.Columns>
         </DataGrid>

@@ -67,19 +67,19 @@ namespace ClipClue.Pages {
                     }
                     songTitle = uniqueTitle;
 
-                    int? albumId = null;
+                    string? albumTitle = null;
                     if (!string.IsNullOrWhiteSpace(metaAlbum)) {
                         string lowerMetaAlbum = metaAlbum.ToLower();
                         var existingAlbum = _context.Albums.Local.FirstOrDefault(a => a.Title.Equals(metaAlbum, StringComparison.OrdinalIgnoreCase))
                                           ?? _context.Albums.FirstOrDefault(a => a.Title.ToLower() == lowerMetaAlbum);
 
                         if (existingAlbum != null) {
-                            albumId = existingAlbum.Id;
+                            albumTitle = existingAlbum.Title;
                         } else {
                             var newAlbum = new Album { Title = metaAlbum };
                             _context.Albums.Add(newAlbum);
                             _context.SaveChanges();
-                            albumId = newAlbum.Id;
+                            albumTitle = newAlbum.Title;
                         }
                     }
 
@@ -90,8 +90,12 @@ namespace ClipClue.Pages {
 
                     var newSong = new Song {
                         Title = songTitle,
-                        AlbumId = albumId,
-                        SongBlob = new SongBlob { Data = encryptedSongData, SongTitle = songTitle }
+                        AlbumTitle = albumTitle,
+                        SongBlob = new SongBlob {
+                            SongTitle = songTitle,
+                            AlbumTitle = albumTitle,
+                            Data = encryptedSongData
+                        }
                     };
 
                     _context.Songs.Add(newSong);
@@ -196,7 +200,7 @@ namespace ClipClue.Pages {
             }
         }
 
-private void StopPlayback() {
+        private void StopPlayback() {
             _clipPlaybackTimer?.Stop();
             _clipPlaybackTimer = null;
 
@@ -232,6 +236,14 @@ private void StopPlayback() {
         }
 
         private void SaveButton_Click(object sender, RoutedEventArgs e) {
+            // Keep SongBlob AlbumTitle synchronized with Song AlbumTitle changes made in the UI
+            foreach (var song in _context.Songs.Local) {
+                var blob = _context.SongBlobs.Local.FirstOrDefault(b => b.SongTitle == song.Title);
+                if (blob != null) {
+                    blob.AlbumTitle = song.AlbumTitle;
+                }
+            }
+
             _context.SaveChanges();
             MessageBox.Show("Changes saved successfully!", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Information);
         }
