@@ -5,87 +5,172 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:ClipClue.Pages"
       mc:Ignorable="d" 
-      d:DesignHeight="550" d:DesignWidth="800"
+      d:DesignHeight="600" d:DesignWidth="900"
       Title="EditAlbumsPage"
       Unloaded="Page_Unloaded">
 
-    <Grid Background="#FFF3F4F6" Margin="20">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
-
-        <!-- Header & Add Album Button -->
-        <Grid Grid.Row="0" Margin="0,0,0,15">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-            <TextBlock Text="🎵 Album Management" FontSize="24" FontWeight="Bold" Foreground="#FF1F2937" VerticalAlignment="Center"/>
-            <Button Grid.Column="1" Content="+ Add Album" Click="AddAlbumButton_Click" Width="120" Height="35" Background="#FF2563EB" Foreground="White" FontWeight="Bold" Cursor="Hand"/>
-        </Grid>
-
-        <!-- Modern Album Cards ScrollViewer / ItemsControl -->
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <ItemsControl x:Name="AlbumsItemsControl">
-                <ItemsControl.ItemsPanel>
-                    <ItemsPanelTemplate>
-                        <WrapPanel ItemWidth="360" ItemHeight="Auto"/>
-                    </ItemsPanelTemplate>
-                </ItemsControl.ItemsPanel>
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate>
-                        <Border Background="White" BorderBrush="#FFD1D5DB" BorderThickness="1" CornerRadius="8" Margin="0,0,15,15" Padding="15">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="180"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
-
-                                <!-- Album Title & Delete Button Header -->
-                                <Grid Grid.Row="0" Margin="0,0,0,10">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
-                                    <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" 
-                                             FontSize="16" FontWeight="Bold" Foreground="#FF1F2937" 
-                                             VerticalContentAlignment="Center" Padding="5,2"
-                                             BorderBrush="#FFD1D5DB"/>
-                                    <Button Grid.Column="1" Content="🗑️" Click="DeleteAlbum_Click" 
-                                            Width="30" Height="30" Margin="8,0,0,0" Cursor="Hand" 
-                                            ToolTip="Delete Album (Only empty albums can be deleted)"/>
-                                </Grid>
-
-                                <TextBlock Grid.Row="1" Text="Songs in Album (Drag &amp; Drop to move):" 
-                                           FontSize="12" Foreground="#FF6B7280" Margin="0,0,0,5"/>
-
-                                <!-- Songs ListBox with Drag and Drop -->
-                                <ListBox x:Name="SongsListBox" Grid.Row="2" 
-                                         ItemsSource="{Binding Songs}" 
-                                         DisplayMemberPath="Title"
-                                         AllowDrop="True"
-                                         PreviewMouseLeftButtonDown="SongListBox_PreviewMouseLeftButtonDown"
-                                         Drop="SongListBox_Drop"
-                                         Background="#FFF9FAFB" BorderBrush="#FFE5E7EB" BorderThickness="1"
-                                         ScrollViewer.VerticalScrollBarVisibility="Auto"/>
-
-                                <TextBlock Grid.Row="3" Text="{Binding Songs.Count, StringFormat='Total Songs: {0}'}" 
-                                           FontSize="11" Foreground="#FF9CA3AF" Margin="0,8,0,0" HorizontalAlignment="Right"/>
-                            </Grid>
+    <Page.Resources>
+        <!-- Modern Button Style -->
+        <Style x:Key="ModernButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#2563EB"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="6" 
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
-        </ScrollViewer>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#1D4ED8"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#1E40AF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-        <!-- Action Buttons -->
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,15,0,0">
-            <Button Content="Save Changes" Click="SaveButton_Click" Width="120" Height="35" Margin="0,0,10,0" Cursor="Hand"/>
-            <Button Content="← Back to Menu" Click="BackButton_Click" Width="120" Height="35" Cursor="Hand"/>
-        </StackPanel>
+        <!-- Outline Button Style -->
+        <Style x:Key="OutlineButtonStyle" TargetType="Button" BasedOn="{StaticResource ModernButtonStyle}">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#374151"/>
+            <Setter Property="BorderBrush" Value="#D1D5DB"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6" 
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#F3F4F6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
+
+    <Grid Background="#F3F4F6">
+        <!-- Outer Card Container -->
+        <Border Background="White" CornerRadius="12" Margin="24" Padding="24" BorderBrush="#E5E7EB" BorderThickness="1">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Header Section -->
+                <Grid Grid.Row="0" Margin="0,0,0,20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="🎵 Album Management" FontSize="22" FontWeight="Bold" Foreground="#111827"/>
+                        <TextBlock Text="Organize your music collection and manage album tracks via drag and drop." FontSize="13" Foreground="#6B7280" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="+ Add Album" Click="AddAlbumButton_Click" Style="{StaticResource ModernButtonStyle}" VerticalAlignment="Center"/>
+                </Grid>
+
+                <!-- Toolbar & Album Count Badge -->
+                <Grid Grid.Row="1" Margin="0,0,0,20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Manage albums and drag songs between them:" FontSize="13" Foreground="#4B5563" VerticalAlignment="Center"/>
+                    <Border Grid.Column="1" Background="#EEF2FF" CornerRadius="12" Padding="12,4" VerticalAlignment="Center">
+                        <TextBlock x:Name="AlbumCountText" Text="Albums" FontSize="12" FontWeight="SemiBold" Foreground="#4F46E5"/>
+                    </Border>
+                </Grid>
+
+                <!-- Modern Album Cards ScrollViewer / ItemsControl -->
+                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl x:Name="AlbumsItemsControl">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel ItemWidth="360" ItemHeight="Auto"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="#FAFAFA" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="8" Margin="0,0,16,16" Padding="16">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="180"/>
+                                            <RowDefinition Height="Auto"/>
+                                        </Grid.RowDefinitions>
+
+                                        <!-- Album Title & Delete Button Header -->
+                                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" 
+                                                     FontSize="15" FontWeight="Bold" Foreground="#1F2937" 
+                                                     VerticalContentAlignment="Center" Padding="8,6"
+                                                     Background="White" BorderBrush="#D1D5DB" BorderThickness="1"/>
+                                            <Button Grid.Column="1" Content="🗑️ Delete" Click="DeleteAlbum_Click" 
+                                                    Height="32" Padding="10,0" Margin="8,0,0,0" Cursor="Hand" 
+                                                    ToolTip="Delete Album (Only empty albums can be deleted)"
+                                                    Style="{StaticResource OutlineButtonStyle}"/>
+                                        </Grid>
+
+                                        <TextBlock Grid.Row="1" Text="Songs in Album (Drag &amp; Drop to move):" 
+                                                   FontSize="12" Foreground="#6B7280" Margin="0,0,0,6"/>
+
+                                        <!-- Songs ListBox with Drag and Drop -->
+                                        <ListBox x:Name="SongsListBox" Grid.Row="2" 
+                                                 ItemsSource="{Binding Songs}" 
+                                                 DisplayMemberPath="Title"
+                                                 AllowDrop="True"
+                                                 PreviewMouseLeftButtonDown="SongListBox_PreviewMouseLeftButtonDown"
+                                                 Drop="SongListBox_Drop"
+                                                 Background="White" BorderBrush="#E5E7EB" BorderThickness="1"
+                                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                                 Padding="4"/>
+
+                                        <TextBlock Grid.Row="3" Text="{Binding Songs.Count, StringFormat='Total Songs: {0}'}" 
+                                                   FontSize="11" Foreground="#9CA3AF" Margin="0,8,0,0" HorizontalAlignment="Right"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <!-- Footer Action Buttons -->
+                <Grid Grid.Row="3" Margin="0,20,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" Content="← Back to Menu" Click="BackButton_Click" Style="{StaticResource OutlineButtonStyle}"/>
+                    <Button Grid.Column="1" Content="Save Changes" Click="SaveButton_Click" Style="{StaticResource ModernButtonStyle}" HorizontalAlignment="Right" Width="130"/>
+                </Grid>
+            </Grid>
+        </Border>
     </Grid>
 </Page>

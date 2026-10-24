@@ -37,6 +37,14 @@ namespace ClipClue.Pages {
                 _albumsList.Add(new AlbumViewModel(album));
             }
             AlbumsItemsControl.ItemsSource = _albumsList;
+            UpdateAlbumCount();
+        }
+
+        private void UpdateAlbumCount() {
+            int count = _albumsList.Count;
+            if (AlbumCountText != null) {
+                AlbumCountText.Text = $"{count} Album{(count == 1 ? "" : "s")}";
+            }
         }
 
         private void AddAlbumButton_Click(object sender, RoutedEventArgs e) {
@@ -54,6 +62,7 @@ namespace ClipClue.Pages {
 
             var vm = new AlbumViewModel(newAlbum);
             _albumsList.Add(vm);
+            UpdateAlbumCount();
         }
 
         private void DeleteAlbum_Click(object sender, RoutedEventArgs e) {
@@ -67,6 +76,7 @@ namespace ClipClue.Pages {
                 if (result == MessageBoxResult.Yes) {
                     _context.Albums.Remove(avm.AlbumEntity);
                     _albumsList.Remove(avm);
+                    UpdateAlbumCount();
                 }
             }
         }

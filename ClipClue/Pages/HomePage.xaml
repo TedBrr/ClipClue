@@ -5,16 +5,115 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:ClipClue.Pages"
       mc:Ignorable="d" 
-      d:DesignHeight="450" d:DesignWidth="800"
+      d:DesignHeight="500" d:DesignWidth="800"
       Title="HomePage">
 
-    <Grid Background="#FFF3F4F6">
-        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Width="320">
-            <TextBlock Text="🎵 ClipClue" FontSize="36" FontWeight="Bold" TextAlignment="Center" Margin="0,0,0,40" Foreground="#FF1F2937"/>
+    <Page.Resources>
+        <!-- Primary Action Button Style -->
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#2563EB"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="8" 
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#1D4ED8"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#1E40AF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-            <Button Content="Play Game" Click="PlayButton_Click" Height="45" Margin="0,6" FontSize="16" Cursor="Hand"/>
-            <Button Content="Edit Songs" Click="EditSongsButton_Click" Height="45" Margin="0,6" FontSize="16" Cursor="Hand"/>
-            <Button Content="Edit Albums" Click="EditAlbumsButton_Click" Height="45" Margin="0,6" FontSize="16" Cursor="Hand"/>
-        </StackPanel>
+        <!-- Secondary Outline Button Style -->
+        <Style x:Key="OutlineButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#374151"/>
+            <Setter Property="BorderBrush" Value="#D1D5DB"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8" 
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#F3F4F6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
+
+    <Grid Background="#F3F4F6">
+        <!-- Outer Card Container -->
+        <Border Background="White" 
+                CornerRadius="16" 
+                Margin="24" 
+                Padding="40,32" 
+                BorderBrush="#E5E7EB" 
+                BorderThickness="1"
+                MaxWidth="480"
+                HorizontalAlignment="Center" 
+                VerticalAlignment="Center">
+
+            <StackPanel Width="360">
+                <!-- App Logo & Branding Header -->
+                <StackPanel HorizontalAlignment="Center" Margin="0,0,0,32">
+                    <TextBlock Text="🎵 ClipClue" 
+                               FontSize="32" 
+                               FontWeight="Bold" 
+                               Foreground="#111827" 
+                               TextAlignment="Center"/>
+
+                    <TextBlock Text="Test your music knowledge with interactive clips" 
+                               FontSize="13" 
+                               Foreground="#6B7280" 
+                               TextAlignment="Center" 
+                               Margin="0,6,0,0"/>
+                </StackPanel>
+
+                <!-- Navigation Action Buttons -->
+                <StackPanel>
+                    <Button Content="▶  Play Game" 
+                            Click="PlayButton_Click" 
+                            Height="48"
+                            Style="{StaticResource PrimaryButtonStyle}"/>
+
+                    <Button Content="🎵  Edit Songs" 
+                            Click="EditSongsButton_Click" 
+                            Height="48" 
+                            Margin="0,16,0,0"
+                            Style="{StaticResource OutlineButtonStyle}"/>
+
+                    <Button Content="💿  Edit Albums" 
+                            Click="EditAlbumsButton_Click" 
+                            Height="48" 
+                            Margin="0,16,0,0"
+                            Style="{StaticResource OutlineButtonStyle}"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
     </Grid>
 </Page>
