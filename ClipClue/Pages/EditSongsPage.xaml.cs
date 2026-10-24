@@ -40,8 +40,8 @@ namespace ClipClue.Pages {
             _context.Albums.Load();
             AlbumsList = _context.Albums.Local.ToObservableCollection();
 
-            // Loads ONLY lightweight metadata (Titles & Albums) into RAM — NO audio blobs!
-            _context.Songs.Include(s => s.Album).Load();
+            // Loads ONLY lightweight metadata (Titles & AlbumTitles) into RAM — NO audio blobs!
+            _context.Songs.Load();
             SongsDataGrid.ItemsSource = _context.Songs.Local.ToObservableCollection();
         }
 
@@ -88,17 +88,11 @@ namespace ClipClue.Pages {
                     // Encrypt the raw bytes before database insertion
                     byte[] encryptedSongData = AudioSecurityHelper.Encrypt(rawSongData);
 
-                    var newSong = new Song {
-                        Title = songTitle,
-                        AlbumTitle = albumTitle,
-                        SongBlob = new SongBlob {
-                            SongTitle = songTitle,
-                            AlbumTitle = albumTitle,
-                            Data = encryptedSongData
-                        }
-                    };
+                    var newSong = new Song { Title = songTitle, AlbumTitle = albumTitle };
+                    var newBlob = new SongBlob { SongTitle = songTitle, Data = encryptedSongData };
 
                     _context.Songs.Add(newSong);
+                    _context.SongBlobs.Add(newBlob);
                 }
 
                 _context.SaveChanges();
@@ -236,14 +230,6 @@ namespace ClipClue.Pages {
         }
 
         private void SaveButton_Click(object sender, RoutedEventArgs e) {
-            // Keep SongBlob AlbumTitle synchronized with Song AlbumTitle changes made in the UI
-            foreach (var song in _context.Songs.Local) {
-                var blob = _context.SongBlobs.Local.FirstOrDefault(b => b.SongTitle == song.Title);
-                if (blob != null) {
-                    blob.AlbumTitle = song.AlbumTitle;
-                }
-            }
-
             _context.SaveChanges();
             MessageBox.Show("Changes saved successfully!", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Information);
         }

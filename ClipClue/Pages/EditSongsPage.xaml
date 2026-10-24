@@ -71,18 +71,14 @@
                             <TextBlock VerticalAlignment="Center" Margin="5,0">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
-                                        <Setter Property="Text" Value="{Binding Album.Title}"/>
+                                        <Setter Property="Text" Value="{Binding AlbumTitle}"/>
                                         <Setter Property="Foreground" Value="#FF1F2937"/>
                                         <Style.Triggers>
-                                            <DataTrigger Binding="{Binding Album}" Value="{x:Null}">
+                                            <DataTrigger Binding="{Binding AlbumTitle}" Value="{x:Null}">
                                                 <Setter Property="Text" Value="empty"/>
                                                 <Setter Property="Foreground" Value="Red"/>
                                             </DataTrigger>
-                                            <DataTrigger Binding="{Binding Album.Title}" Value="">
-                                                <Setter Property="Text" Value="empty"/>
-                                                <Setter Property="Foreground" Value="Red"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Album.Title}" Value="{x:Null}">
+                                            <DataTrigger Binding="{Binding AlbumTitle}" Value="">
                                                 <Setter Property="Text" Value="empty"/>
                                                 <Setter Property="Foreground" Value="Red"/>
                                             </DataTrigger>

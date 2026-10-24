@@ -12,15 +12,13 @@ namespace ClipClue {
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder) {
-            
-
             // Configure Title as the primary key for Album
             modelBuilder.Entity<Album>().HasKey(a => a.Title);
 
             // Configure Song primary key and Album relationship using AlbumTitle
             modelBuilder.Entity<Song>().HasKey(s => s.Title);
             modelBuilder.Entity<Song>()
-                .HasOne(s => s.Album)
+                .HasOne<Album>()
                 .WithMany(a => a.Songs)
                 .HasForeignKey(s => s.AlbumTitle);
 
@@ -28,14 +26,8 @@ namespace ClipClue {
             modelBuilder.Entity<SongBlob>().HasKey(sb => sb.SongTitle);
             modelBuilder.Entity<SongBlob>()
                 .HasOne(sb => sb.Song)
-                .WithOne(s => s.SongBlob)
+                .WithOne()
                 .HasForeignKey<SongBlob>(sb => sb.SongTitle);
-
-            // Configure relationship between SongBlob and Album using AlbumTitle
-            modelBuilder.Entity<SongBlob>()
-                .HasOne(sb => sb.Album)
-                .WithMany()
-                .HasForeignKey(sb => sb.AlbumTitle);
         }
     }
 
@@ -49,14 +41,11 @@ namespace ClipClue {
         // Title is the Primary Key
         public string Title { get; set; } = string.Empty;
         public string? AlbumTitle { get; set; }
-        public Album? Album { get; set; }
-        public SongBlob? SongBlob { get; set; }
     }
 
     public class SongBlob {
+        // SongTitle is the Primary Key
         public string SongTitle { get; set; } = string.Empty;
-        public string? AlbumTitle { get; set; }
-        public Album? Album { get; set; }
         public byte[] Data { get; set; } = Array.Empty<byte>();
         public Song? Song { get; set; }
     }
