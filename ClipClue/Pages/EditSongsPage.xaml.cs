@@ -1,13 +1,12 @@
-﻿using System;
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
-using System.Linq;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Navigation;
+using System.Windows.Threading;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClipClue.Pages {
@@ -15,6 +14,7 @@ namespace ClipClue.Pages {
         private AppDbContext _context = new();
         private ObservableCollection<Album> _albumsList = new();
         private MediaPlayer _mediaPlayer = new();
+        private DispatcherTimer? _clipPlaybackTimer;
 
         public ObservableCollection<Album> AlbumsList {
             get => _albumsList;
@@ -52,6 +52,15 @@ namespace ClipClue.Pages {
                     var (metaTitle, metaAlbum) = ExtractMp3Metadata(filePath);
                     string songTitle = string.IsNullOrWhiteSpace(metaTitle) ? "empty" : metaTitle;
 
+                    // Ensure unique primary key (Song Title)
+                    string uniqueTitle = songTitle;
+                    int counter = 1;
+                    while (_context.Songs.Local.Any(s => s.Title.Equals(uniqueTitle, StringComparison.OrdinalIgnoreCase)) ||
+                           _context.Songs.Any(s => s.Title.ToLower() == uniqueTitle.ToLower())) {
+                        uniqueTitle = $"{songTitle} ({counter++})";
+                    }
+                    songTitle = uniqueTitle;
+
                     int? albumId = null;
                     if (!string.IsNullOrWhiteSpace(metaAlbum)) {
                         string lowerMetaAlbum = metaAlbum.ToLower();
@@ -71,7 +80,7 @@ namespace ClipClue.Pages {
                     var newSong = new Song {
                         Title = songTitle,
                         AlbumId = albumId,
-                        SongBlob = new SongBlob { Data = songData }
+                        SongBlob = new SongBlob { Data = songData, SongTitle = songTitle }
                     };
 
                     _context.Songs.Add(newSong);
@@ -134,8 +143,12 @@ namespace ClipClue.Pages {
         private void PlaySong_Click(object sender, RoutedEventArgs e) {
             if (sender is Button btn && btn.DataContext is Song song) {
                 try {
-                    // Fetch ONLY this song's audio blob from the database on-demand
-                    var blobRecord = _context.SongBlobs.FirstOrDefault(b => b.SongId == song.Id);
+                    // Stop any currently playing media and active timers
+                    _mediaPlayer.Stop();
+                    _clipPlaybackTimer?.Stop();
+
+                    // Fetch ONLY this song's audio blob from the database using SongTitle
+                    var blobRecord = _context.SongBlobs.FirstOrDefault(b => b.SongTitle == song.Title);
                     if (blobRecord == null || blobRecord.Data == null || blobRecord.Data.Length == 0) {
                         MessageBox.Show("Song audio data is missing from the database.", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Warning);
                         return;
@@ -143,7 +156,13 @@ namespace ClipClue.Pages {
 
                     string tempFile = Path.Combine(Path.GetTempPath(), $"clipclue_{Guid.NewGuid()}.mp3");
                     File.WriteAllBytes(tempFile, blobRecord.Data);
+
                     _mediaPlayer.Open(new Uri(tempFile));
+
+                    //unsubscribe then resubscribe to prevent duplicate event subscriptions
+                    _mediaPlayer.MediaOpened -= MediaPlayer_MediaOpened;
+                    _mediaPlayer.MediaOpened += MediaPlayer_MediaOpened;
+
                     _mediaPlayer.Play();
                 } catch (Exception ex) {
                     MessageBox.Show($"Error playing audio: {ex.Message}", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Error);
@@ -151,11 +170,26 @@ namespace ClipClue.Pages {
             }
         }
 
-        private void PauseSong_Click(object sender, RoutedEventArgs e) {
-            try {
-                _mediaPlayer.Pause();
-            } catch (Exception ex) {
-                MessageBox.Show($"Error pausing audio: {ex.Message}", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Error);
+        private void MediaPlayer_MediaOpened(object? sender, EventArgs e) {
+            if (_mediaPlayer.NaturalDuration.HasTimeSpan) {
+                TimeSpan totalDuration = _mediaPlayer.NaturalDuration.TimeSpan;
+
+                // Calculate middle point, then back up 2.5 seconds to center the 5-second clip
+                TimeSpan middle = TimeSpan.FromTicks(totalDuration.Ticks / 2);
+                TimeSpan clipStart = middle > TimeSpan.FromSeconds(2.5) ? middle - TimeSpan.FromSeconds(2.5) : TimeSpan.Zero;
+
+                _mediaPlayer.Position = clipStart;
+
+                // Stop playback after 5 seconds
+                _clipPlaybackTimer?.Stop();
+                _clipPlaybackTimer = new DispatcherTimer {
+                    Interval = TimeSpan.FromSeconds(5)
+                };
+                _clipPlaybackTimer.Tick += (s, args) => {
+                    _clipPlaybackTimer?.Stop();
+                    _mediaPlayer.Stop();
+                };
+                _clipPlaybackTimer.Start();
             }
         }
 
@@ -163,7 +197,7 @@ namespace ClipClue.Pages {
             if (sender is Button btn && btn.DataContext is Song song) {
                 MessageBoxResult result = MessageBox.Show($"Are you sure you want to delete '{song.Title}'?", "Confirm Delete", MessageBoxButton.YesNo, MessageBoxImage.Warning);
                 if (result == MessageBoxResult.Yes) {
-                    var blob = _context.SongBlobs.FirstOrDefault(b => b.SongId == song.Id);
+                    var blob = _context.SongBlobs.FirstOrDefault(b => b.SongTitle == song.Title);
                     if (blob != null) _context.SongBlobs.Remove(blob);
 
                     _context.Songs.Remove(song);
@@ -183,6 +217,7 @@ namespace ClipClue.Pages {
 
         private void Page_Unloaded(object sender, RoutedEventArgs e) {
             try {
+                _clipPlaybackTimer?.Stop();
                 _mediaPlayer?.Close();
                 if (_context != null) {
                     _context.ChangeTracker.Clear();
