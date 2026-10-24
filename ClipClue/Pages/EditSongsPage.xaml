@@ -27,11 +27,11 @@
         </Grid>
 
         <DataGrid x:Name="SongsDataGrid" Grid.Row="1" AutoGenerateColumns="False" 
-                  CanUserAddRows="False" CanUserDeleteRows="False"
+                  CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="True"
                   Background="White" BorderBrush="#FFD1D5DB" GridLinesVisibility="Horizontal" SelectionChanged="SongsDataGrid_SelectionChanged">
             <DataGrid.Columns>
                 <!-- Song Title Column with Red "empty" Fallback -->
-                <DataGridTemplateColumn Header="Song Title" Width="2*">
+                <DataGridTemplateColumn Header="Song Title" Width="2*" SortMemberPath="Title">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <TextBlock VerticalAlignment="Center" Margin="5,0">
@@ -65,7 +65,7 @@
                 </DataGridTemplateColumn>
 
                 <!-- Album Dropdown Template Column with Red "empty" Fallback -->
-                <DataGridTemplateColumn Header="Album" Width="1.5*">
+                <DataGridTemplateColumn Header="Album" Width="1.5*" SortMemberPath="AlbumTitle">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <TextBlock VerticalAlignment="Center" Margin="5,0">
