@@ -148,7 +148,7 @@
                                         <!-- Song Title Field -->
                                         <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
                                             <TextBlock Text="SONG TITLE" FontSize="11" FontWeight="Bold" Foreground="#9CA3AF" Margin="0,0,0,2"/>
-                                            <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" FontSize="14" Foreground="#1F2937" Padding="6,4" Background="White" BorderBrush="#D1D5DB" BorderThickness="1"/>
+                                            <TextBox Text="{Binding Title, UpdateSourceTrigger=LostFocus}" LostFocus="SongTitle_LostFocus" FontSize="14" Foreground="#1F2937" Padding="6,4" Background="White" BorderBrush="#D1D5DB" BorderThickness="1"/>
                                         </StackPanel>
 
                                         <!-- Album Selection Field -->
@@ -158,6 +158,7 @@
                                                       SelectedValuePath="Id"
                                                       DisplayMemberPath="Title"
                                                       ItemsSource="{Binding AlbumsList, RelativeSource={RelativeSource AncestorType={x:Type local:EditSongsPage}}}"
+                                                      SelectionChanged="AlbumComboBox_SelectionChanged"
                                                       FontSize="14" Padding="6,5" Background="White"/>
                                         </StackPanel>
 
@@ -174,14 +175,9 @@
                     </ItemsControl>
                 </ScrollViewer>
 
-                <!-- Footer Action Buttons -->
+                <!-- Footer Action Button -->
                 <Grid Grid.Row="3" Margin="0,20,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <Button Grid.Column="0" Content="← Back to Menu" Click="BackButton_Click" Style="{StaticResource OutlineButtonStyle}"/>
-                    <Button Grid.Column="1" Content="Save Changes" Click="SaveButton_Click" Style="{StaticResource ModernButtonStyle}" HorizontalAlignment="Right" Width="130"/>
+                    <Button Content="← Back to Menu" Click="BackButton_Click" Style="{StaticResource OutlineButtonStyle}" HorizontalAlignment="Left"/>
                 </Grid>
             </Grid>
         </Border>

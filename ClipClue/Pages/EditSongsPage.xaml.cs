@@ -323,9 +323,28 @@ namespace ClipClue.Pages {
             }
         }
 
-        private void SaveButton_Click(object sender, RoutedEventArgs e) {
-            _context.SaveChanges();
-            MessageBox.Show("Changes saved successfully!", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Information);
+        // Auto-save handler for title text box when losing focus
+        private void SongTitle_LostFocus(object sender, RoutedEventArgs e) {
+            if (sender is TextBox textBox && textBox.DataContext is Song) {
+                try {
+                    _context.SaveChanges();
+                } catch (Exception ex) {
+                    MessageBox.Show($"Error auto-saving song title: {ex.Message}", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Error);
+                }
+            }
+        }
+
+        // Auto-save handler for album selection changes
+        private void AlbumComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e) {
+            if (sender is ComboBox comboBox && comboBox.DataContext is Song) {
+                if (comboBox.IsLoaded) {
+                    try {
+                        _context.SaveChanges();
+                    } catch (Exception ex) {
+                        MessageBox.Show($"Error auto-saving album change: {ex.Message}", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Error);
+                    }
+                }
+            }
         }
 
         private void BackButton_Click(object sender, RoutedEventArgs e) {
