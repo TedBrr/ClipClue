@@ -98,12 +98,13 @@
                     </DataGridTemplateColumn.CellEditingTemplate>
                 </DataGridTemplateColumn>
 
-                <!-- Actions Column (Play & Delete) -->
-                <DataGridTemplateColumn Header="Actions" Width="100">
+                <!-- Actions Column (Play, Change Source & Delete) -->
+                <DataGridTemplateColumn Header="Actions" Width="130">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <Button Content="▶" Click="PlaySong_Click" Width="28" Height="25" Margin="0,0,4,0" Cursor="Hand" ToolTip="Play Song"/>
+                                <Button Content="📁" Click="ChangeSourceSong_Click" Width="28" Height="25" Margin="0,0,4,0" Cursor="Hand" ToolTip="Change Source"/>
                                 <Button Content="🗑️" Click="DeleteSong_Click" Width="28" Height="25" Cursor="Hand" ToolTip="Delete Song"/>
                             </StackPanel>
                         </DataTemplate>

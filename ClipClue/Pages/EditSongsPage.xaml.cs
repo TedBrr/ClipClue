@@ -100,6 +100,40 @@ namespace ClipClue.Pages {
             }
         }
 
+        private void ChangeSourceSong_Click(object sender, RoutedEventArgs e) {
+            if (sender is Button btn && btn.DataContext is Song song) {
+                Microsoft.Win32.OpenFileDialog dlg = new() {
+                    Filter = "MP3 Files (*.mp3)|*.mp3|All Files (*.*)|*.*",
+                    Multiselect = false
+                };
+
+                if (dlg.ShowDialog() == true) {
+                    try {
+                        // Stop any ongoing playback before replacing the file
+                        StopPlayback();
+
+                        // Read and encrypt the new MP3 file bytes
+                        byte[] rawSongData = File.ReadAllBytes(dlg.FileName);
+                        byte[] encryptedSongData = AudioSecurityHelper.Encrypt(rawSongData);
+
+                        // Find existing blob or create a new one if it doesn't exist
+                        var blobRecord = _context.SongBlobs.FirstOrDefault(b => b.SongTitle == song.Title);
+                        if (blobRecord != null) {
+                            blobRecord.Data = encryptedSongData;
+                        } else {
+                            var newBlob = new SongBlob { SongTitle = song.Title, Data = encryptedSongData };
+                            _context.SongBlobs.Add(newBlob);
+                        }
+
+                        _context.SaveChanges();
+                        MessageBox.Show($"Successfully updated the audio source for '{song.Title}'.", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Information);
+                    } catch (Exception ex) {
+                        MessageBox.Show($"Error changing song source: {ex.Message}", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Error);
+                    }
+                }
+            }
+        }
+
         private static (string title, string album) ExtractMp3Metadata(string filePath) {
             try {
                 byte[] bytes = File.ReadAllBytes(filePath);
