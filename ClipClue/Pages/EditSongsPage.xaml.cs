@@ -1,19 +1,21 @@
-﻿using System.Collections.ObjectModel;
+﻿using Microsoft.EntityFrameworkCore;
+using NAudio.Wave;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Navigation;
 using System.Windows.Threading;
-using Microsoft.EntityFrameworkCore;
-using NAudio.Wave;
 
 namespace ClipClue.Pages {
     public partial class EditSongsPage : Page, INotifyPropertyChanged {
         private AppDbContext _context = new();
         private ObservableCollection<Album> _albumsList = new();
         private DispatcherTimer? _clipPlaybackTimer;
+        private CollectionViewSource? _songsViewSource;
 
         // NAudio components for in-memory playback
         private WaveOut? _waveOut;
@@ -40,9 +42,41 @@ namespace ClipClue.Pages {
             _context.Albums.Load();
             AlbumsList = _context.Albums.Local.ToObservableCollection();
 
-            // Loads ONLY lightweight metadata (Titles & AlbumTitles) into RAM — NO audio blobs!
+            // Load songs metadata and attach to CollectionViewSource for live search filtering
             _context.Songs.Load();
-            SongsDataGrid.ItemsSource = _context.Songs.Local.ToObservableCollection();
+
+            _songsViewSource = new CollectionViewSource {
+                Source = _context.Songs.Local.ToObservableCollection()
+            };
+
+            _songsViewSource.View.Filter = item => {
+                if (item is not Song song) return false;
+                if (string.IsNullOrWhiteSpace(SearchTextBox.Text)) return true;
+
+                string query = SearchTextBox.Text.Trim();
+                bool matchesTitle = song.Title != null && song.Title.Contains(query, StringComparison.OrdinalIgnoreCase);
+                bool matchesAlbum = song.AlbumTitle != null && song.AlbumTitle.Contains(query, StringComparison.OrdinalIgnoreCase);
+
+                return matchesTitle || matchesAlbum;
+            };
+
+            SongsItemsControl.ItemsSource = _songsViewSource.View;
+            UpdateSongCount();
+        }
+
+        private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e) {
+            _songsViewSource?.View.Refresh();
+            UpdateSongCount();
+        }
+
+        private void UpdateSongCount() {
+            int count = 0;
+            if (_songsViewSource?.View != null) {
+                foreach (var _ in _songsViewSource.View) {
+                    count++;
+                }
+            }
+            SongCountText.Text = $"{count} Track{(count == 1 ? "" : "s")}";
         }
 
         private void AddSongButton_Click(object sender, RoutedEventArgs e) {
@@ -96,7 +130,8 @@ namespace ClipClue.Pages {
                 }
 
                 _context.SaveChanges();
-                SongsDataGrid.Items.Refresh();
+                _songsViewSource?.View.Refresh();
+                UpdateSongCount();
             }
         }
 
@@ -259,6 +294,9 @@ namespace ClipClue.Pages {
 
                     _context.Songs.Remove(song);
                     _context.SaveChanges();
+
+                    _songsViewSource?.View.Refresh();
+                    UpdateSongCount();
                 }
             }
         }
@@ -287,7 +325,5 @@ namespace ClipClue.Pages {
         public event PropertyChangedEventHandler? PropertyChanged;
         protected void OnPropertyChanged(string propertyName) =>
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-
-        private void SongsDataGrid_SelectionChanged(object sender, SelectionChangedEventArgs e) { }
     }
 }

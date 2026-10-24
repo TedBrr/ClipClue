@@ -5,118 +5,176 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
       xmlns:local="clr-namespace:ClipClue.Pages"
       mc:Ignorable="d" 
-      d:DesignHeight="450" d:DesignWidth="800"
+      d:DesignHeight="600" d:DesignWidth="900"
       Title="EditSongsPage"
       Unloaded="Page_Unloaded">
 
-    <Grid Background="#FFF3F4F6" Margin="20">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
+    <Page.Resources>
+        <!-- Modern Button Style -->
+        <Style x:Key="ModernButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#2563EB"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="6" 
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#1D4ED8"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#1E40AF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
-        <!-- Header & Add Song Button -->
-        <Grid Grid.Row="0" Margin="0,0,0,15">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-            <TextBlock Text="🎵 Song Management" FontSize="24" FontWeight="Bold" Foreground="#FF1F2937" VerticalAlignment="Center"/>
-            <Button Grid.Column="1" Content="+ Add MP3 Song(s)" Click="AddSongButton_Click" Width="140" Height="35" Background="#FF2563EB" Foreground="White" FontWeight="Bold" Cursor="Hand"/>
-        </Grid>
+        <!-- Outline Button Style -->
+        <Style x:Key="OutlineButtonStyle" TargetType="Button" BasedOn="{StaticResource ModernButtonStyle}">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#374151"/>
+            <Setter Property="BorderBrush" Value="#D1D5DB"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6" 
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#F3F4F6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
 
-        <DataGrid x:Name="SongsDataGrid" Grid.Row="1" AutoGenerateColumns="False" 
-                  CanUserAddRows="False" CanUserDeleteRows="False" CanUserSortColumns="True"
-                  Background="White" BorderBrush="#FFD1D5DB" GridLinesVisibility="Horizontal" SelectionChanged="SongsDataGrid_SelectionChanged">
-            <DataGrid.Columns>
-                <!-- Song Title Column with Red "empty" Fallback -->
-                <DataGridTemplateColumn Header="Song Title" Width="2*" SortMemberPath="Title">
-                    <DataGridTemplateColumn.CellTemplate>
-                        <DataTemplate>
-                            <TextBlock VerticalAlignment="Center" Margin="5,0">
+    <Grid Background="#F3F4F6">
+        <!-- Outer Card Container -->
+        <Border Background="White" CornerRadius="12" Margin="24" Padding="24" BorderBrush="#E5E7EB" BorderThickness="1">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Header Section -->
+                <Grid Grid.Row="0" Margin="0,0,0,24">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="🎵 Song Management" FontSize="22" FontWeight="Bold" Foreground="#111827"/>
+                        <TextBlock Text="Manage your music library, update metadata, and preview tracks." FontSize="13" Foreground="#6B7280" Margin="0,2,0,0"/>
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="+ Add MP3 Song(s)" Click="AddSongButton_Click" Style="{StaticResource ModernButtonStyle}"/>
+                </Grid>
+
+                <!-- Toolbar, Search Bar & Count Badge -->
+                <Grid Grid.Row="1" Margin="0,0,0,24">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Search Box -->
+                    <Border Grid.Column="0" Background="#F9FAFB" BorderBrush="#D1D5DB" BorderThickness="1" CornerRadius="6" Padding="8,6" Width="400" HorizontalAlignment="Left">
+                        <Grid>
+                            <TextBlock Text="🔍 Search songs or albums..." Foreground="#9CA3AF" VerticalAlignment="Center" IsHitTestVisible="False" Margin="4,0,4,0">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
-                                        <Setter Property="Text" Value="{Binding Title}"/>
-                                        <Setter Property="Foreground" Value="#FF1F2937"/>
+                                        <Setter Property="Visibility" Value="Collapsed"/>
                                         <Style.Triggers>
-                                            <DataTrigger Binding="{Binding Title}" Value="">
-                                                <Setter Property="Text" Value="empty"/>
-                                                <Setter Property="Foreground" Value="Red"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Title}" Value="{x:Null}">
-                                                <Setter Property="Text" Value="empty"/>
-                                                <Setter Property="Foreground" Value="Red"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding Title}" Value="empty">
-                                                <Setter Property="Foreground" Value="Red"/>
+                                            <DataTrigger Binding="{Binding Text, ElementName=SearchTextBox}" Value="">
+                                                <Setter Property="Visibility" Value="Visible"/>
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
                                 </TextBlock.Style>
                             </TextBlock>
-                        </DataTemplate>
-                    </DataGridTemplateColumn.CellTemplate>
-                    <DataGridTemplateColumn.CellEditingTemplate>
-                        <DataTemplate>
-                            <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" VerticalAlignment="Center"/>
-                        </DataTemplate>
-                    </DataGridTemplateColumn.CellEditingTemplate>
-                </DataGridTemplateColumn>
+                            <TextBox x:Name="SearchTextBox" TextChanged="SearchTextBox_TextChanged" Background="Transparent" BorderBrush="Transparent" BorderThickness="0" VerticalAlignment="Center" FontSize="13" Foreground="#1F2937"/>
+                        </Grid>
+                    </Border>
 
-                <!-- Album Dropdown Template Column with Red "empty" Fallback -->
-                <DataGridTemplateColumn Header="Album" Width="1.5*" SortMemberPath="AlbumTitle">
-                    <DataGridTemplateColumn.CellTemplate>
-                        <DataTemplate>
-                            <TextBlock VerticalAlignment="Center" Margin="5,0">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
-                                        <Setter Property="Text" Value="{Binding AlbumTitle}"/>
-                                        <Setter Property="Foreground" Value="#FF1F2937"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding AlbumTitle}" Value="{x:Null}">
-                                                <Setter Property="Text" Value="empty"/>
-                                                <Setter Property="Foreground" Value="Red"/>
-                                            </DataTrigger>
-                                            <DataTrigger Binding="{Binding AlbumTitle}" Value="">
-                                                <Setter Property="Text" Value="empty"/>
-                                                <Setter Property="Foreground" Value="Red"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
-                        </DataTemplate>
-                    </DataGridTemplateColumn.CellTemplate>
-                    <DataGridTemplateColumn.CellEditingTemplate>
-                        <DataTemplate>
-                            <ComboBox SelectedValue="{Binding AlbumTitle, UpdateSourceTrigger=PropertyChanged}"
-                                      SelectedValuePath="Title"
-                                      DisplayMemberPath="Title"
-                                      ItemsSource="{Binding DataContext.AlbumsList, RelativeSource={RelativeSource AncestorType=Page}}"/>
-                        </DataTemplate>
-                    </DataGridTemplateColumn.CellEditingTemplate>
-                </DataGridTemplateColumn>
+                    <!-- Track Counter Badge -->
+                    <Border Grid.Column="1" Background="#EEF2FF" CornerRadius="12" Padding="12,4" VerticalAlignment="Center">
+                        <TextBlock x:Name="SongCountText" Text="Tracks" FontSize="12" FontWeight="SemiBold" Foreground="#4F46E5"/>
+                    </Border>
+                </Grid>
 
-                <!-- Actions Column (Play, Change Source & Delete) -->
-                <DataGridTemplateColumn Header="Actions" Width="130">
-                    <DataGridTemplateColumn.CellTemplate>
-                        <DataTemplate>
-                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <Button Content="▶" Click="PlaySong_Click" Width="28" Height="25" Margin="0,0,4,0" Cursor="Hand" ToolTip="Play Song"/>
-                                <Button Content="📁" Click="ChangeSourceSong_Click" Width="28" Height="25" Margin="0,0,4,0" Cursor="Hand" ToolTip="Change Source"/>
-                                <Button Content="🗑️" Click="DeleteSong_Click" Width="28" Height="25" Cursor="Hand" ToolTip="Delete Song"/>
-                            </StackPanel>
-                        </DataTemplate>
-                    </DataGridTemplateColumn.CellTemplate>
-                </DataGridTemplateColumn>
-            </DataGrid.Columns>
-        </DataGrid>
+                <!-- Song Card List -->
+                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl x:Name="SongsItemsControl">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="#FAFAFA" BorderBrush="#E5E7EB" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,5,5">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="2*"/>
+                                            <ColumnDefinition Width="1.5*"/>
+                                            <ColumnDefinition Width="auto"/>
+                                        </Grid.ColumnDefinitions>
 
-        <!-- Action Buttons -->
-        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,15,0,0">
-            <Button Content="Save Changes" Click="SaveButton_Click" Width="120" Height="35" Margin="0,0,10,0" Cursor="Hand"/>
-            <Button Content="← Back to Menu" Click="BackButton_Click" Width="120" Height="35" Cursor="Hand"/>
-        </StackPanel>
+                                        <!-- Song Title Field -->
+                                        <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
+                                            <TextBlock Text="SONG TITLE" FontSize="11" FontWeight="Bold" Foreground="#9CA3AF" Margin="0,0,0,2"/>
+                                            <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" FontSize="14" Foreground="#1F2937" Padding="6,4" Background="White" BorderBrush="#D1D5DB" BorderThickness="1"/>
+                                        </StackPanel>
+
+                                        <!-- Album Selection Field -->
+                                        <StackPanel Grid.Column="1" Margin="0,0,16,0" VerticalAlignment="Center">
+                                            <TextBlock Text="ALBUM" FontSize="11" FontWeight="Bold" Foreground="#9CA3AF" Margin="0,0,0,2"/>
+                                            <ComboBox SelectedValue="{Binding AlbumTitle, UpdateSourceTrigger=PropertyChanged}"
+                                                      SelectedValuePath="Title"
+                                                      DisplayMemberPath="Title"
+                                                      ItemsSource="{Binding AlbumsList, RelativeSource={RelativeSource AncestorType={x:Type local:EditSongsPage}}}"
+                                                      FontSize="14" Padding="6,5" Background="White"/>
+                                        </StackPanel>
+
+                                        <!-- Custom Action Buttons -->
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Bottom">
+                                            <Button Content="▶ Play" Click="PlaySong_Click" Width="100" Height="40" Margin="0,0,6,0" Cursor="Hand" ToolTip="Preview Song" Style="{StaticResource OutlineButtonStyle}"/>
+                                            <Button Content="📁 Source" Click="ChangeSourceSong_Click" Width="100" Height="40" Margin="0,0,6,0" Cursor="Hand" ToolTip="Replace MP3 File" Style="{StaticResource OutlineButtonStyle}"/>
+                                            <Button Content="🗑️ Delete" Click="DeleteSong_Click" Width="100" Height="40" Cursor="Hand" ToolTip="Delete Song" Style="{StaticResource OutlineButtonStyle}"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <!-- Footer Action Buttons -->
+                <Grid Grid.Row="3" Margin="0,20,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Button Grid.Column="0" Content="← Back to Menu" Click="BackButton_Click" Style="{StaticResource OutlineButtonStyle}"/>
+                    <Button Grid.Column="1" Content="Save Changes" Click="SaveButton_Click" Style="{StaticResource ModernButtonStyle}" HorizontalAlignment="Right" Width="130"/>
+                </Grid>
+            </Grid>
+        </Border>
     </Grid>
 </Page>
