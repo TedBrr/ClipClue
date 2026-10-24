@@ -55,7 +55,15 @@ namespace ClipClue.Pages {
 
                 string query = SearchTextBox.Text.Trim();
                 bool matchesTitle = song.Title != null && song.Title.Contains(query, StringComparison.OrdinalIgnoreCase);
-                bool matchesAlbum = song.AlbumTitle != null && song.AlbumTitle.Contains(query, StringComparison.OrdinalIgnoreCase);
+
+                bool matchesAlbum = false;
+                if (song.AlbumId.HasValue) {
+                    var album = _context.Albums.Local.FirstOrDefault(a => a.Id == song.AlbumId.Value)
+                             ?? _context.Albums.FirstOrDefault(a => a.Id == song.AlbumId.Value);
+                    if (album != null && album.Title != null) {
+                        matchesAlbum = album.Title.Contains(query, StringComparison.OrdinalIgnoreCase);
+                    }
+                }
 
                 return matchesTitle || matchesAlbum;
             };
@@ -119,24 +127,24 @@ namespace ClipClue.Pages {
                     // Default to "New Album" if album metadata is missing
                     string albumNameToUse = string.IsNullOrWhiteSpace(metaAlbum) ? "New Album" : metaAlbum;
 
-                    string? albumTitle = null;
+                    int? albumId = null;
                     string lowerAlbum = albumNameToUse.ToLower();
                     var existingAlbum = _context.Albums.Local.FirstOrDefault(a => a.Title.Equals(albumNameToUse, StringComparison.OrdinalIgnoreCase))
                                       ?? _context.Albums.FirstOrDefault(a => a.Title.ToLower() == lowerAlbum);
 
                     if (existingAlbum != null) {
-                        albumTitle = existingAlbum.Title;
+                        albumId = existingAlbum.Id;
                     } else {
                         var newAlbum = new Album { Title = albumNameToUse };
                         _context.Albums.Add(newAlbum);
                         _context.SaveChanges();
-                        albumTitle = newAlbum.Title;
+                        albumId = newAlbum.Id;
                     }
 
                     // Encrypt the raw bytes before database insertion
                     byte[] encryptedSongData = AudioSecurityHelper.Encrypt(rawSongData);
 
-                    var newSong = new Song { Title = uniqueTitle, AlbumTitle = albumTitle };
+                    var newSong = new Song { Title = uniqueTitle, AlbumId = albumId };
                     var newBlob = new SongBlob { SongTitle = uniqueTitle, Data = encryptedSongData };
 
                     _context.Songs.Add(newSong);

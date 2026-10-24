@@ -97,8 +97,8 @@ namespace ClipClue.Pages {
                         sourceAlbumVm.Songs.Remove(draggedSong);
                         targetAlbumVm.Songs.Add(draggedSong);
 
-                        // Update entity relationship
-                        draggedSong.AlbumTitle = targetAlbumVm.Title;
+                        // Update entity relationship using AlbumId
+                        draggedSong.AlbumId = targetAlbumVm.Id;
                     }
                 }
             }
@@ -106,15 +106,6 @@ namespace ClipClue.Pages {
 
         private void SaveButton_Click(object sender, RoutedEventArgs e) {
             try {
-                // Update foreign keys for any renamed albums
-                foreach (var avm in _albumsList) {
-                    if (avm.OriginalTitle != avm.Title) {
-                        foreach (var song in avm.AlbumEntity.Songs) {
-                            song.AlbumTitle = avm.Title;
-                        }
-                    }
-                }
-
                 _context.SaveChanges();
 
                 // Update original titles after successful save
@@ -151,6 +142,7 @@ namespace ClipClue.Pages {
         private Album _album;
         public Album AlbumEntity => _album;
 
+        public int Id => _album.Id;
         public string OriginalTitle { get; set; }
 
         public string Title {

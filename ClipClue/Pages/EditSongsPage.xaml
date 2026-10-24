@@ -154,8 +154,8 @@
                                         <!-- Album Selection Field -->
                                         <StackPanel Grid.Column="1" Margin="0,0,16,0" VerticalAlignment="Center">
                                             <TextBlock Text="ALBUM" FontSize="11" FontWeight="Bold" Foreground="#9CA3AF" Margin="0,0,0,2"/>
-                                            <ComboBox SelectedValue="{Binding AlbumTitle, UpdateSourceTrigger=PropertyChanged}"
-                                                      SelectedValuePath="Title"
+                                            <ComboBox SelectedValue="{Binding AlbumId, UpdateSourceTrigger=PropertyChanged}"
+                                                      SelectedValuePath="Id"
                                                       DisplayMemberPath="Title"
                                                       ItemsSource="{Binding AlbumsList, RelativeSource={RelativeSource AncestorType={x:Type local:EditSongsPage}}}"
                                                       FontSize="14" Padding="6,5" Background="White"/>
