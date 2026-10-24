@@ -4,17 +4,23 @@ using System.IO;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 using System.Windows.Navigation;
 using System.Windows.Threading;
 using Microsoft.EntityFrameworkCore;
+using NAudio.Wave;
 
 namespace ClipClue.Pages {
     public partial class EditSongsPage : Page, INotifyPropertyChanged {
         private AppDbContext _context = new();
         private ObservableCollection<Album> _albumsList = new();
-        private MediaPlayer _mediaPlayer = new();
         private DispatcherTimer? _clipPlaybackTimer;
+
+        // NAudio components for in-memory playback
+        private WaveOut? _waveOut;
+        private Mp3FileReader? _mp3Reader;
+        private MemoryStream? _audioStream;
+
+        //---------------------------------
 
         public ObservableCollection<Album> AlbumsList {
             get => _albumsList;
@@ -143,9 +149,8 @@ namespace ClipClue.Pages {
         private void PlaySong_Click(object sender, RoutedEventArgs e) {
             if (sender is Button btn && btn.DataContext is Song song) {
                 try {
-                    // Stop any currently playing media and active timers
-                    _mediaPlayer.Stop();
-                    _clipPlaybackTimer?.Stop();
+                    // Stop any currently playing media
+                    StopPlayback();
 
                     // Fetch ONLY this song's audio blob from the database using SongTitle
                     var blobRecord = _context.SongBlobs.FirstOrDefault(b => b.SongTitle == song.Title);
@@ -154,49 +159,61 @@ namespace ClipClue.Pages {
                         return;
                     }
 
-                    string tempFile = Path.Combine(Path.GetTempPath(), $"clipclue_{Guid.NewGuid()}.mp3");
-                    File.WriteAllBytes(tempFile, blobRecord.Data);
+                    // Stream directly from memory byte array (no temp files created on disk)
+                    _audioStream = new MemoryStream(blobRecord.Data);
+                    _mp3Reader = new Mp3FileReader(_audioStream);
 
-                    _mediaPlayer.Open(new Uri(tempFile));
+                    // Calculate middle point, then back up 2.5 seconds to center the 5-second clip
+                    TimeSpan totalDuration = _mp3Reader.TotalTime;
+                    TimeSpan middle = TimeSpan.FromTicks(totalDuration.Ticks / 2);
+                    TimeSpan clipStart = middle > TimeSpan.FromSeconds(2.5) ? middle - TimeSpan.FromSeconds(2.5) : TimeSpan.Zero;
 
-                    //unsubscribe then resubscribe to prevent duplicate event subscriptions
-                    _mediaPlayer.MediaOpened -= MediaPlayer_MediaOpened;
-                    _mediaPlayer.MediaOpened += MediaPlayer_MediaOpened;
+                    _mp3Reader.CurrentTime = clipStart;
 
-                    _mediaPlayer.Play();
+                    _waveOut = new WaveOut();
+                    _waveOut.Init(_mp3Reader);
+                    _waveOut.Play();
+
+                    // Stop playback after 5 seconds
+                    _clipPlaybackTimer = new DispatcherTimer {
+                        Interval = TimeSpan.FromSeconds(5)
+                    };
+                    _clipPlaybackTimer.Tick += (s, args) => {
+                        StopPlayback();
+                    };
+                    _clipPlaybackTimer.Start();
                 } catch (Exception ex) {
                     MessageBox.Show($"Error playing audio: {ex.Message}", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
         }
 
-        private void MediaPlayer_MediaOpened(object? sender, EventArgs e) {
-            if (_mediaPlayer.NaturalDuration.HasTimeSpan) {
-                TimeSpan totalDuration = _mediaPlayer.NaturalDuration.TimeSpan;
+private void StopPlayback() {
+            _clipPlaybackTimer?.Stop();
+            _clipPlaybackTimer = null;
 
-                // Calculate middle point, then back up 2.5 seconds to center the 5-second clip
-                TimeSpan middle = TimeSpan.FromTicks(totalDuration.Ticks / 2);
-                TimeSpan clipStart = middle > TimeSpan.FromSeconds(2.5) ? middle - TimeSpan.FromSeconds(2.5) : TimeSpan.Zero;
+            try {
+                _waveOut?.Stop();
+                _waveOut?.Dispose();
+            } catch { }
+            _waveOut = null;
 
-                _mediaPlayer.Position = clipStart;
+            try {
+                _mp3Reader?.Dispose();
+            } catch { }
+            _mp3Reader = null;
 
-                // Stop playback after 5 seconds
-                _clipPlaybackTimer?.Stop();
-                _clipPlaybackTimer = new DispatcherTimer {
-                    Interval = TimeSpan.FromSeconds(5)
-                };
-                _clipPlaybackTimer.Tick += (s, args) => {
-                    _clipPlaybackTimer?.Stop();
-                    _mediaPlayer.Stop();
-                };
-                _clipPlaybackTimer.Start();
-            }
+            try {
+                _audioStream?.Dispose();
+            } catch { }
+            _audioStream = null;
         }
 
         private void DeleteSong_Click(object sender, RoutedEventArgs e) {
             if (sender is Button btn && btn.DataContext is Song song) {
                 MessageBoxResult result = MessageBox.Show($"Are you sure you want to delete '{song.Title}'?", "Confirm Delete", MessageBoxButton.YesNo, MessageBoxImage.Warning);
                 if (result == MessageBoxResult.Yes) {
+                    StopPlayback();
                     var blob = _context.SongBlobs.FirstOrDefault(b => b.SongTitle == song.Title);
                     if (blob != null) _context.SongBlobs.Remove(blob);
 
@@ -217,8 +234,7 @@ namespace ClipClue.Pages {
 
         private void Page_Unloaded(object sender, RoutedEventArgs e) {
             try {
-                _clipPlaybackTimer?.Stop();
-                _mediaPlayer?.Close();
+                StopPlayback();
                 if (_context != null) {
                     _context.ChangeTracker.Clear();
                     _context.Dispose();
