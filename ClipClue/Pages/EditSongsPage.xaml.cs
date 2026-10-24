@@ -99,10 +99,14 @@ namespace ClipClue.Pages {
 
             if (dlg.ShowDialog() == true) {
                 foreach (string filePath in dlg.FileNames) {
-                    byte[] songData = File.ReadAllBytes(filePath);
+                    byte[] rawSongData = File.ReadAllBytes(filePath);
 
                     var (metaTitle, metaAlbum) = ExtractMp3Metadata(filePath);
-                    string songTitle = string.IsNullOrWhiteSpace(metaTitle) ? "empty" : metaTitle;
+
+                    // Default to filename if song title metadata is missing
+                    string songTitle = string.IsNullOrWhiteSpace(metaTitle)
+                        ? Path.GetFileNameWithoutExtension(filePath)
+                        : metaTitle;
 
                     // Ensure unique primary key (Song Title)
                     string uniqueTitle = songTitle;
@@ -111,31 +115,29 @@ namespace ClipClue.Pages {
                            _context.Songs.Any(s => s.Title.ToLower() == uniqueTitle.ToLower())) {
                         uniqueTitle = $"{songTitle} ({counter++})";
                     }
-                    songTitle = uniqueTitle;
+
+                    // Default to "New Album" if album metadata is missing
+                    string albumNameToUse = string.IsNullOrWhiteSpace(metaAlbum) ? "New Album" : metaAlbum;
 
                     string? albumTitle = null;
-                    if (!string.IsNullOrWhiteSpace(metaAlbum)) {
-                        string lowerMetaAlbum = metaAlbum.ToLower();
-                        var existingAlbum = _context.Albums.Local.FirstOrDefault(a => a.Title.Equals(metaAlbum, StringComparison.OrdinalIgnoreCase))
-                                          ?? _context.Albums.FirstOrDefault(a => a.Title.ToLower() == lowerMetaAlbum);
+                    string lowerAlbum = albumNameToUse.ToLower();
+                    var existingAlbum = _context.Albums.Local.FirstOrDefault(a => a.Title.Equals(albumNameToUse, StringComparison.OrdinalIgnoreCase))
+                                      ?? _context.Albums.FirstOrDefault(a => a.Title.ToLower() == lowerAlbum);
 
-                        if (existingAlbum != null) {
-                            albumTitle = existingAlbum.Title;
-                        } else {
-                            var newAlbum = new Album { Title = metaAlbum };
-                            _context.Albums.Add(newAlbum);
-                            _context.SaveChanges();
-                            albumTitle = newAlbum.Title;
-                        }
+                    if (existingAlbum != null) {
+                        albumTitle = existingAlbum.Title;
+                    } else {
+                        var newAlbum = new Album { Title = albumNameToUse };
+                        _context.Albums.Add(newAlbum);
+                        _context.SaveChanges();
+                        albumTitle = newAlbum.Title;
                     }
-
-                    byte[] rawSongData = File.ReadAllBytes(filePath);
 
                     // Encrypt the raw bytes before database insertion
                     byte[] encryptedSongData = AudioSecurityHelper.Encrypt(rawSongData);
 
-                    var newSong = new Song { Title = songTitle, AlbumTitle = albumTitle };
-                    var newBlob = new SongBlob { SongTitle = songTitle, Data = encryptedSongData };
+                    var newSong = new Song { Title = uniqueTitle, AlbumTitle = albumTitle };
+                    var newBlob = new SongBlob { SongTitle = uniqueTitle, Data = encryptedSongData };
 
                     _context.Songs.Add(newSong);
                     _context.SongBlobs.Add(newBlob);
