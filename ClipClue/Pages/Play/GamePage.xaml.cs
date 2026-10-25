@@ -126,9 +126,7 @@ namespace ClipClue.Pages.Play {
             ClipStatusText.Text = "Ready – press Play";
             ClipInfoText.Text = $"Clip length: {_clipLengthSeconds:0.#}s · Start: {_clipPoint}";
 
-            PlaceholderPanel.Visibility = Visibility.Visible;
-            RevealPanel.Visibility = Visibility.Collapsed;
-            NextButton.Visibility = Visibility.Collapsed;
+            RevealOverlay.Visibility = Visibility.Collapsed;
             NextButton.Content = _currentRound >= _totalRounds ? "See Results →" : "Next Round →";
 
             UpdateProgressUI();
@@ -312,20 +310,12 @@ namespace ClipClue.Pages.Play {
                 ResultBadge.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#10B981"));
                 ResultText.Text = "✓ Correct!";
                 ResultText.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#047857"));
-                FeedbackText.Text = "Nice one!";
-                FeedbackText.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#047857"));
             } else {
                 ResultBadge.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FEE2E2"));
                 ResultBadge.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EF4444"));
-                ResultText.Text = "✗ Incorrect";
+                ResultText.Text = $"✗ Incorrect (Answer: {correctAnswer})";
                 ResultText.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#B91C1C"));
-                FeedbackText.Text = $"The answer was: {correctAnswer}";
-                FeedbackText.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#B91C1C"));
             }
-
-            // Show reveal
-            PlaceholderPanel.Visibility = Visibility.Collapsed;
-            RevealPanel.Visibility = Visibility.Visible;
 
             RevealTitleText.Text = _currentTrack.Title;
             RevealAlbumText.Text = _currentAlbum != null ? _currentAlbum.Title : "No Album";
@@ -333,7 +323,8 @@ namespace ClipClue.Pages.Play {
             // Load cover
             LoadCoverImage(_currentAlbum?.CoverImagePath);
 
-            NextButton.Visibility = Visibility.Visible;
+            // Pop up the reveal modal overlay
+            RevealOverlay.Visibility = Visibility.Visible;
             UpdateProgressUI();
         }
 

@@ -68,22 +68,6 @@
                 </Setter.Value>
             </Setter>
         </Style>
-
-        <!-- Success / Correct Button-ish style -->
-        <Style x:Key="SuccessPanelStyle" TargetType="Border">
-            <Setter Property="Background" Value="#ECFDF5"/>
-            <Setter Property="BorderBrush" Value="#10B981"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="12"/>
-        </Style>
-
-        <!-- Wrong Panel -->
-        <Style x:Key="WrongPanelStyle" TargetType="Border">
-            <Setter Property="Background" Value="#FEF2F2"/>
-            <Setter Property="BorderBrush" Value="#EF4444"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="12"/>
-        </Style>
     </Page.Resources>
 
     <Grid Background="#F8FAFC">
@@ -125,16 +109,10 @@
             </Grid>
         </Border>
 
-        <!-- MAIN CONTENT -->
+        <!-- MAIN CONTENT (Fullscreen Centered Game Area) -->
         <Grid Grid.Row="1" Margin="24">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="20"/>
-                <ColumnDefinition Width="360"/>
-            </Grid.ColumnDefinitions>
-
-            <!-- LEFT: Clip + Guess Area -->
-            <Border Grid.Column="0" Background="White" CornerRadius="12" BorderBrush="#E2E8F0" BorderThickness="1" Padding="28">
+            <Border Background="White" CornerRadius="12" BorderBrush="#E2E8F0" BorderThickness="1" Padding="36" 
+                    MaxWidth="600" MaxHeight="620" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -147,7 +125,7 @@
                     <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,0,0,24">
                         <TextBlock Text="🎧 Listen to the clip" FontSize="16" FontWeight="Bold" Foreground="#1E293B" HorizontalAlignment="Center" Margin="0,0,0,12"/>
 
-                        <Border Background="#F1F5F9" CornerRadius="16" Padding="32,24" Width="280">
+                        <Border Background="#F1F5F9" CornerRadius="16" Padding="32,24" Width="300">
                             <StackPanel HorizontalAlignment="Center">
                                 <TextBlock x:Name="ClipStatusText" Text="Ready" FontSize="13" Foreground="#64748B" HorizontalAlignment="Center" Margin="0,0,0,12"/>
                                 <Button x:Name="PlayClipButton" Content="▶️  Play Clip" Click="PlayClipButton_Click" 
@@ -231,57 +209,41 @@
                     </StackPanel>
                 </Grid>
             </Border>
-
-            <!-- RIGHT: Answer Reveal Panel -->
-            <Border Grid.Column="2" Background="White" CornerRadius="12" BorderBrush="#E2E8F0" BorderThickness="1" Padding="24">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-
-                    <TextBlock Grid.Row="0" Text="Answer" FontSize="14" FontWeight="Bold" Foreground="#94A3B8" Margin="0,0,0,16"/>
-
-                    <!-- Placeholder when no answer yet -->
-                    <StackPanel x:Name="PlaceholderPanel" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
-                        <TextBlock Text="🎵" FontSize="48" HorizontalAlignment="Center" Opacity="0.3"/>
-                        <TextBlock Text="Play the clip and make a guess" FontSize="13" Foreground="#94A3B8" 
-                                   HorizontalAlignment="Center" TextAlignment="Center" Margin="0,12,0,0" TextWrapping="Wrap"/>
-                    </StackPanel>
-
-                    <!-- Reveal Content (hidden initially) -->
-                    <StackPanel x:Name="RevealPanel" Grid.Row="1" Visibility="Collapsed">
-                        <!-- Result Badge -->
-                        <Border x:Name="ResultBadge" CornerRadius="8" Padding="12,8" Margin="0,0,0,16" HorizontalAlignment="Center">
-                            <TextBlock x:Name="ResultText" FontSize="14" FontWeight="Bold" HorizontalAlignment="Center"/>
-                        </Border>
-
-                        <!-- Album Cover -->
-                        <Border Width="180" Height="180" CornerRadius="12" Background="#F1F5F9" 
-                                HorizontalAlignment="Center" ClipToBounds="True" Margin="0,0,0,16">
-                            <Grid>
-                                <Image x:Name="CoverImage" Stretch="UniformToFill"/>
-                                <TextBlock x:Name="NoCoverText" Text="🎵" FontSize="40" 
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"
-                                           Visibility="Collapsed"/>
-                            </Grid>
-                        </Border>
-
-                        <!-- Track / Album Info -->
-                        <TextBlock x:Name="RevealTitleText" FontSize="16" FontWeight="Bold" Foreground="#0F172A" 
-                                   TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,4"/>
-                        <TextBlock x:Name="RevealAlbumText" FontSize="13" Foreground="#64748B" 
-                                   TextAlignment="Center" TextWrapping="Wrap"/>
-                    </StackPanel>
-
-                    <!-- Next Round / Finish -->
-                    <Button x:Name="NextButton" Grid.Row="2" Content="Next Round →" Click="NextButton_Click"
-                            Style="{StaticResource PrimaryButtonStyle}" Height="44" FontSize="14"
-                            Visibility="Collapsed" Margin="0,20,0,0"/>
-                </Grid>
-            </Border>
         </Grid>
+
+        <!-- ANSWER REVEAL POPUP OVERLAY -->
+        <Border x:Name="RevealOverlay" Grid.RowSpan="2" Background="#80000000" Visibility="Collapsed">
+            <Border Background="White" CornerRadius="16" Padding="36,28" MaxWidth="440" 
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel>
+                    <!-- Result Badge -->
+                    <Border x:Name="ResultBadge" CornerRadius="8" Padding="12,8" Margin="0,0,0,16" HorizontalAlignment="Center">
+                        <TextBlock x:Name="ResultText" FontSize="14" FontWeight="Bold" HorizontalAlignment="Center"/>
+                    </Border>
+
+                    <!-- Album Cover -->
+                    <Border Width="160" Height="160" CornerRadius="12" Background="#F1F5F9" 
+                            HorizontalAlignment="Center" ClipToBounds="True" Margin="0,0,0,16">
+                        <Grid>
+                            <Image x:Name="CoverImage" Stretch="UniformToFill"/>
+                            <TextBlock x:Name="NoCoverText" Text="🎵" FontSize="40" 
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Visibility="Collapsed"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Track / Album Info -->
+                    <TextBlock x:Name="RevealTitleText" FontSize="16" FontWeight="Bold" Foreground="#0F172A" 
+                               TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                    <TextBlock x:Name="RevealAlbumText" FontSize="13" Foreground="#64748B" 
+                               TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,24"/>
+
+                    <!-- Next Round / Finish Button -->
+                    <Button x:Name="NextButton" Content="Next Round →" Click="NextButton_Click"
+                            Style="{StaticResource PrimaryButtonStyle}" Height="44" FontSize="14"/>
+                </StackPanel>
+            </Border>
+        </Border>
 
         <!-- Game Over Overlay -->
         <Border x:Name="GameOverOverlay" Grid.RowSpan="2" Background="#80000000" Visibility="Collapsed">
