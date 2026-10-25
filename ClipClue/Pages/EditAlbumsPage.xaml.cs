@@ -253,13 +253,11 @@ namespace ClipClue.Pages {
                 try {
                     var image = new BitmapImage();
                     image.BeginInit();
+                    // Tell WPF to ignore its internal cache so overwritten files reload immediately
+                    image.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
                     image.CacheOption = BitmapCacheOption.OnLoad;
-
-                    // Use a FileStream to load bytes into memory and release the lock immediately, bypassing URI caching
-                    using (var stream = new FileStream(_album.CoverImagePath, FileMode.Open, FileAccess.Read, FileShare.Read)) {
-                        image.StreamSource = stream;
-                        image.EndInit();
-                    }
+                    image.UriSource = new Uri(_album.CoverImagePath, UriKind.Absolute);
+                    image.EndInit();
                     image.Freeze();
                     return image;
                 } catch {
