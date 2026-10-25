@@ -349,7 +349,7 @@
                                         </Grid.ColumnDefinitions>
 
                                         <!-- Expanded Hitbox Wrapper for CheckBox -->
-                                        <Border Grid.Column="0" Background="Transparent" Padding="10" Cursor="Hand" VerticalAlignment="Stretch">
+                                        <Border x:Name="CheckboxContainer" Grid.Column="0" Background="Transparent" Padding="10" Cursor="Hand" VerticalAlignment="Stretch">
                                             <CheckBox IsChecked="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=IsSelected, Mode=TwoWay}" 
                                                 VerticalAlignment="Center" 
                                                 HorizontalAlignment="Center"

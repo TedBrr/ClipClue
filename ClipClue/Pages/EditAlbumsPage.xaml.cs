@@ -180,9 +180,14 @@ namespace ClipClue.Pages {
             if (sender is ListBox listBox) {
                 var container = FindVisualParent<ListBoxItem>((DependencyObject)e.OriginalSource);
                 if (container != null && listBox.ItemContainerGenerator.ItemFromContainer(container) is Track track) {
-                    // If the clicked item is already selected, prevent the ListBox from
-                    // clearing the multi-selection so the whole selection can be dragged.
-                    if (listBox.SelectedItems.Contains(track)) {
+
+                    // Check if the click is on the CheckBox itself or its wrapper area
+                    bool isCheckboxClick = FindVisualParent<CheckBox>((DependencyObject)e.OriginalSource) != null ||
+                                           FindVisualParentByName<Border>((DependencyObject)e.OriginalSource, "CheckboxContainer") != null;
+
+                    // If it's NOT a checkbox click and the track is already selected,
+                    // prevent the ListBox from clearing the multi-selection so dragging works.
+                    if (!isCheckboxClick && listBox.SelectedItems.Contains(track)) {
                         e.Handled = true;
                     }
 
@@ -193,6 +198,14 @@ namespace ClipClue.Pages {
                     _draggedTrack = null;
                 }
             }
+        }
+
+        private static T? FindVisualParentByName<T>(DependencyObject? child, string name) where T : FrameworkElement {
+            while (child != null) {
+                if (child is T typed && typed.Name == name) return typed;
+                child = VisualTreeHelper.GetParent(child);
+            }
+            return null;
         }
 
         private void TrackListBox_PreviewMouseMove(object sender, MouseEventArgs e) {
