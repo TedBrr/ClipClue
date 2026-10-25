@@ -4,7 +4,7 @@ using System.Text;
 
 namespace ClipClue {
     public static class AudioSecurityHelper {
-        private static readonly string Passphrase = "ClipClueMasterKeyForSongs!0123";
+        private static readonly string Passphrase = "ClipClueMasterKeyForTracks!0123";
 
         private static (byte[] key, byte[] iv) GetKeyAndIv() {
             using var sha256 = SHA256.Create();

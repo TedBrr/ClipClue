@@ -17,7 +17,7 @@ namespace ClipClue.Pages {
         private ObservableCollection<AlbumViewModel> _albumsList = new();
 
         private Point? _dragStartPoint = null;
-        private Song? _draggedSong = null;
+        private Track? _draggedTrack = null;
 
         public ObservableCollection<AlbumViewModel> AlbumsList {
             get => _albumsList;
@@ -35,7 +35,7 @@ namespace ClipClue.Pages {
 
         private void LoadData() {
             _context.Database.EnsureCreated();
-            _context.Albums.Include(a => a.Songs).Load();
+            _context.Albums.Include(a => a.Tracks).Load();
 
             var dbAlbums = _context.Albums.Local.ToObservableCollection();
             _albumsList.Clear();
@@ -90,21 +90,41 @@ namespace ClipClue.Pages {
             AlbumViewModel? avm = (sender as Button)?.DataContext as AlbumViewModel ?? AlbumsListBox.SelectedItem as AlbumViewModel;
 
             if (avm != null) {
-                if (avm.Songs.Count > 0) {
-                    MessageBox.Show("Only empty albums can be deleted. Please remove or drag all songs out of this album first.", "Cannot Delete Album", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    return;
+                // If the album has tracks, prompt the user for confirmation
+                if (avm.Tracks.Count > 0) {
+                    MessageBoxResult result = MessageBox.Show(
+                        $"This album contains {avm.Tracks.Count} track(s). Deleting '{avm.Title}' will also delete all the track(s) inside it. Are you sure you want to proceed?",
+                        "Confirm Delete", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+
+                    if (result != MessageBoxResult.Yes) {
+                        return;
+                    }
                 }
 
-                MessageBoxResult result = MessageBox.Show($"Are you sure you want to delete empty album '{avm.Title}'?", "Confirm Delete", MessageBoxButton.YesNo, MessageBoxImage.Warning);
-                if (result == MessageBoxResult.Yes) {
-                    _context.Albums.Remove(avm.AlbumEntity);
-                    _albumsList.Remove(avm);
-                    UpdateAlbumCount();
-                    AutoSave();
+                // Delete associated tracks
+                foreach (var track in avm.Tracks.ToList()) {
+                    _context.Tracks.Remove(track);
+                }
 
-                    if (_albumsList.Count > 0) {
-                        AlbumsListBox.SelectedIndex = 0;
+                // Delete the album entity from database context
+                _context.Albums.Remove(avm.AlbumEntity);
+
+                // Clean up locally stored album cover file from disk
+                try {
+                    string coversDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "AlbumCovers");
+                    if (Directory.Exists(coversDir)) {
+                        foreach (var existingFile in Directory.GetFiles(coversDir, $"{avm.Id}.*")) {
+                            File.Delete(existingFile);
+                        }
                     }
+                } catch { }
+
+                _albumsList.Remove(avm);
+                UpdateAlbumCount();
+                AutoSave();
+
+                if (_albumsList.Count > 0) {
+                    AlbumsListBox.SelectedIndex = 0;
                 }
             }
         }
@@ -154,72 +174,72 @@ namespace ClipClue.Pages {
             context.SaveChanges();
         }
 
-        // --- Song Drag & Drop Handlers ---
+        // --- Track Drag & Drop Handlers ---
 
-        private void SongListBox_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e) {
+        private void TrackListBox_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e) {
             if (sender is ListBox listBox) {
                 var container = FindVisualParent<ListBoxItem>((DependencyObject)e.OriginalSource);
-                if (container != null && listBox.ItemContainerGenerator.ItemFromContainer(container) is Song song) {
+                if (container != null && listBox.ItemContainerGenerator.ItemFromContainer(container) is Track track) {
                     _dragStartPoint = e.GetPosition(listBox);
-                    _draggedSong = song;
+                    _draggedTrack = track;
                 } else {
                     _dragStartPoint = null;
-                    _draggedSong = null;
+                    _draggedTrack = null;
                 }
             }
         }
 
-        private void SongListBox_PreviewMouseMove(object sender, MouseEventArgs e) {
-            if (_dragStartPoint != null && _draggedSong != null && sender is ListBox listBox) {
+        private void TrackListBox_PreviewMouseMove(object sender, MouseEventArgs e) {
+            if (_dragStartPoint != null && _draggedTrack != null && sender is ListBox listBox) {
                 Point currentPosition = e.GetPosition(listBox);
 
                 if (Math.Abs(currentPosition.X - _dragStartPoint.Value.X) > SystemParameters.MinimumHorizontalDragDistance ||
                     Math.Abs(currentPosition.Y - _dragStartPoint.Value.Y) > SystemParameters.MinimumVerticalDragDistance) {
 
-                    var songToDrag = _draggedSong;
+                    var trackToDrag = _draggedTrack;
                     _dragStartPoint = null;
-                    _draggedSong = null;
+                    _draggedTrack = null;
 
-                    DragDrop.DoDragDrop(listBox, songToDrag, DragDropEffects.Move);
+                    DragDrop.DoDragDrop(listBox, trackToDrag, DragDropEffects.Move);
                 }
             }
         }
 
-        private void SongListBox_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e) {
+        private void TrackListBox_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e) {
             _dragStartPoint = null;
-            _draggedSong = null;
+            _draggedTrack = null;
         }
 
-        private void SongListBox_DragEnter(object sender, DragEventArgs e) {
+        private void TrackListBox_DragEnter(object sender, DragEventArgs e) {
             if (sender is ListBox listBox) {
                 listBox.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EEF2FF"));
                 listBox.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#6366F1"));
             }
         }
 
-        private void SongListBox_DragLeave(object sender, DragEventArgs e) {
+        private void TrackListBox_DragLeave(object sender, DragEventArgs e) {
             if (sender is ListBox listBox) {
                 listBox.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F8FAFC"));
                 listBox.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#E2E8F0"));
             }
         }
 
-        private void SongListBox_DragOver(object sender, DragEventArgs e) {
+        private void TrackListBox_DragOver(object sender, DragEventArgs e) {
             e.Effects = DragDropEffects.Move;
             e.Handled = true;
         }
 
-        private void SongListBox_Drop(object sender, DragEventArgs e) {
+        private void TrackListBox_Drop(object sender, DragEventArgs e) {
             if (sender is ListBox targetListBox && targetListBox.DataContext is AlbumViewModel targetAlbumVm) {
-                SongListBox_DragLeave(targetListBox, e);
+                TrackListBox_DragLeave(targetListBox, e);
 
-                if (e.Data.GetData(typeof(Song)) is Song draggedSong) {
-                    AlbumViewModel? sourceAlbumVm = _albumsList.FirstOrDefault(a => a.Songs.Contains(draggedSong));
+                if (e.Data.GetData(typeof(Track)) is Track draggedTrack) {
+                    AlbumViewModel? sourceAlbumVm = _albumsList.FirstOrDefault(a => a.Tracks.Contains(draggedTrack));
 
                     if (sourceAlbumVm != null && sourceAlbumVm != targetAlbumVm) {
-                        sourceAlbumVm.Songs.Remove(draggedSong);
-                        targetAlbumVm.Songs.Add(draggedSong);
-                        draggedSong.AlbumId = targetAlbumVm.Id;
+                        sourceAlbumVm.Tracks.Remove(draggedTrack);
+                        targetAlbumVm.Tracks.Add(draggedTrack);
+                        draggedTrack.AlbumId = targetAlbumVm.Id;
                         AutoSave();
                     }
                 }
@@ -249,13 +269,13 @@ namespace ClipClue.Pages {
             if (sender is ListBoxItem item && item.DataContext is AlbumViewModel targetAlbumVm) {
                 targetAlbumVm.IsDragOver = false;
 
-                if (e.Data.GetData(typeof(Song)) is Song draggedSong) {
-                    AlbumViewModel? sourceAlbumVm = _albumsList.FirstOrDefault(a => a.Songs.Contains(draggedSong));
+                if (e.Data.GetData(typeof(Track)) is Track draggedTrack) {
+                    AlbumViewModel? sourceAlbumVm = _albumsList.FirstOrDefault(a => a.Tracks.Contains(draggedTrack));
 
                     if (sourceAlbumVm != null && sourceAlbumVm != targetAlbumVm) {
-                        sourceAlbumVm.Songs.Remove(draggedSong);
-                        targetAlbumVm.Songs.Add(draggedSong);
-                        draggedSong.AlbumId = targetAlbumVm.Id;
+                        sourceAlbumVm.Tracks.Remove(draggedTrack);
+                        targetAlbumVm.Tracks.Add(draggedTrack);
+                        draggedTrack.AlbumId = targetAlbumVm.Id;
                         AutoSave();
                     }
                 }
@@ -353,12 +373,12 @@ namespace ClipClue.Pages {
             }
         }
 
-        public ObservableCollection<Song> Songs { get; set; }
+        public ObservableCollection<Track> Tracks { get; set; }
 
         public AlbumViewModel(Album album) {
             _album = album;
             OriginalTitle = album.Title;
-            Songs = new ObservableCollection<Song>(album.Songs ?? new List<Song>());
+            Tracks = new ObservableCollection<Track>(album.Tracks ?? new List<Track>());
         }
 
         public event PropertyChangedEventHandler? PropertyChanged;

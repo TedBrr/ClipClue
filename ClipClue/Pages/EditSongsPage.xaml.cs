@@ -11,11 +11,11 @@ using System.Windows.Navigation;
 using System.Windows.Threading;
 
 namespace ClipClue.Pages {
-    public partial class EditSongsPage : Page, INotifyPropertyChanged {
+    public partial class EditTracksPage : Page, INotifyPropertyChanged {
         private AppDbContext _context = new();
         private ObservableCollection<Album> _albumsList = new();
         private DispatcherTimer? _clipPlaybackTimer;
-        private CollectionViewSource? _songsViewSource;
+        private CollectionViewSource? _tracksViewSource;
 
         // NAudio components for in-memory playback
         private WaveOut? _waveOut;
@@ -32,7 +32,7 @@ namespace ClipClue.Pages {
             }
         }
 
-        public EditSongsPage() {
+        public EditTracksPage() {
             InitializeComponent();
             this.DataContext = this;
 
@@ -42,24 +42,24 @@ namespace ClipClue.Pages {
             _context.Albums.Load();
             AlbumsList = _context.Albums.Local.ToObservableCollection();
 
-            // Load songs metadata and attach to CollectionViewSource for live search filtering
-            _context.Songs.Load();
+            // Load tracks metadata and attach to CollectionViewSource for live search filtering
+            _context.Tracks.Load();
 
-            _songsViewSource = new CollectionViewSource {
-                Source = _context.Songs.Local.ToObservableCollection()
+            _tracksViewSource = new CollectionViewSource {
+                Source = _context.Tracks.Local.ToObservableCollection()
             };
 
-            _songsViewSource.View.Filter = item => {
-                if (item is not Song song) return false;
+            _tracksViewSource.View.Filter = item => {
+                if (item is not Track track) return false;
                 if (string.IsNullOrWhiteSpace(SearchTextBox.Text)) return true;
 
                 string query = SearchTextBox.Text.Trim();
-                bool matchesTitle = song.Title != null && song.Title.Contains(query, StringComparison.OrdinalIgnoreCase);
+                bool matchesTitle = track.Title != null && track.Title.Contains(query, StringComparison.OrdinalIgnoreCase);
 
                 bool matchesAlbum = false;
-                if (song.AlbumId.HasValue) {
-                    var album = _context.Albums.Local.FirstOrDefault(a => a.Id == song.AlbumId.Value)
-                             ?? _context.Albums.FirstOrDefault(a => a.Id == song.AlbumId.Value);
+                if (track.AlbumId.HasValue) {
+                    var album = _context.Albums.Local.FirstOrDefault(a => a.Id == track.AlbumId.Value)
+                             ?? _context.Albums.FirstOrDefault(a => a.Id == track.AlbumId.Value);
                     if (album != null && album.Title != null) {
                         matchesAlbum = album.Title.Contains(query, StringComparison.OrdinalIgnoreCase);
                     }
@@ -68,8 +68,8 @@ namespace ClipClue.Pages {
                 return matchesTitle || matchesAlbum;
             };
 
-            SongsItemsControl.ItemsSource = _songsViewSource.View;
-            UpdateSongCount();
+            TracksItemsControl.ItemsSource = _tracksViewSource.View;
+            UpdateTrackCount();
         }
 
         private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e) {
@@ -80,8 +80,8 @@ namespace ClipClue.Pages {
                     : Visibility.Visible;
             }
 
-            _songsViewSource?.View.Refresh();
-            UpdateSongCount();
+            _tracksViewSource?.View.Refresh();
+            UpdateTrackCount();
         }
 
         private void ClearSearchButton_Click(object sender, RoutedEventArgs e) {
@@ -89,17 +89,17 @@ namespace ClipClue.Pages {
             SearchTextBox.Focus();
         }
 
-        private void UpdateSongCount() {
+        private void UpdateTrackCount() {
             int count = 0;
-            if (_songsViewSource?.View != null) {
-                foreach (var _ in _songsViewSource.View) {
+            if (_tracksViewSource?.View != null) {
+                foreach (var _ in _tracksViewSource.View) {
                     count++;
                 }
             }
-            SongCountText.Text = $"{count} Track{(count == 1 ? "" : "s")}";
+            TrackCountText.Text = $"{count} Track{(count == 1 ? "" : "s")}";
         }
 
-        private void AddSongButton_Click(object sender, RoutedEventArgs e) {
+        private void AddTrackButton_Click(object sender, RoutedEventArgs e) {
             Microsoft.Win32.OpenFileDialog dlg = new() {
                 Filter = "MP3 Files (*.mp3)|*.mp3",
                 Multiselect = true
@@ -107,21 +107,21 @@ namespace ClipClue.Pages {
 
             if (dlg.ShowDialog() == true) {
                 foreach (string filePath in dlg.FileNames) {
-                    byte[] rawSongData = File.ReadAllBytes(filePath);
+                    byte[] rawTrackData = File.ReadAllBytes(filePath);
 
                     var (metaTitle, metaAlbum, metaCover) = ExtractMp3Metadata(filePath);
 
-                    // Default to filename if song title metadata is missing
-                    string songTitle = string.IsNullOrWhiteSpace(metaTitle)
+                    // Default to filename if track title metadata is missing
+                    string trackTitle = string.IsNullOrWhiteSpace(metaTitle)
                         ? Path.GetFileNameWithoutExtension(filePath)
                         : metaTitle;
 
-                    // Ensure unique song title
-                    string uniqueTitle = songTitle;
+                    // Ensure unique track title
+                    string uniqueTitle = trackTitle;
                     int counter = 1;
-                    while (_context.Songs.Local.Any(s => s.Title.Equals(uniqueTitle, StringComparison.OrdinalIgnoreCase)) ||
-                           _context.Songs.Any(s => s.Title.ToLower() == uniqueTitle.ToLower())) {
-                        uniqueTitle = $"{songTitle} ({counter++})";
+                    while (_context.Tracks.Local.Any(s => s.Title.Equals(uniqueTitle, StringComparison.OrdinalIgnoreCase)) ||
+                           _context.Tracks.Any(s => s.Title.ToLower() == uniqueTitle.ToLower())) {
+                        uniqueTitle = $"{trackTitle} ({counter++})";
                     }
 
                     // Default to "New Album" if album metadata is missing
@@ -137,7 +137,7 @@ namespace ClipClue.Pages {
                         albumToUse = existingAlbum;
                         albumId = albumToUse.Id;
 
-                        // If the album doesn't have a cover image yet, but this song contains one, save it using Album ID
+                        // If the album doesn't have a cover image yet, but this track contains one, save it using Album ID
                         if (string.IsNullOrEmpty(albumToUse.CoverImagePath) && metaCover != null && metaCover.Length > 0) {
                             SaveAlbumCover(_context, albumToUse, metaCover);
                         }
@@ -157,18 +157,18 @@ namespace ClipClue.Pages {
                     }
 
                     // Encrypt the raw bytes before database insertion
-                    byte[] encryptedSongData = AudioSecurityHelper.Encrypt(rawSongData);
+                    byte[] encryptedTrackData = AudioSecurityHelper.Encrypt(rawTrackData);
 
-                    var newSong = new Song { Title = uniqueTitle, AlbumId = albumId };
-                    var newBlob = new SongBlob { Song = newSong, Data = encryptedSongData };
+                    var newTrack = new Track { Title = uniqueTitle, AlbumId = albumId };
+                    var newBlob = new TrackBlob { Track = newTrack, Data = encryptedTrackData };
 
-                    _context.Songs.Add(newSong);
-                    _context.SongBlobs.Add(newBlob);
+                    _context.Tracks.Add(newTrack);
+                    _context.TrackBlobs.Add(newBlob);
                 }
 
                 _context.SaveChanges();
-                _songsViewSource?.View.Refresh();
-                UpdateSongCount();
+                _tracksViewSource?.View.Refresh();
+                UpdateTrackCount();
             }
         }
 
@@ -200,8 +200,8 @@ namespace ClipClue.Pages {
             context.SaveChanges();
         }
 
-        private void ChangeSourceSong_Click(object sender, RoutedEventArgs e) {
-            if (sender is Button btn && btn.DataContext is Song song) {
+        private void ChangeSourceTrack_Click(object sender, RoutedEventArgs e) {
+            if (sender is Button btn && btn.DataContext is Track track) {
                 Microsoft.Win32.OpenFileDialog dlg = new() {
                     Filter = "MP3 Files (*.mp3)|*.mp3|All Files (*.*)|*.*",
                     Multiselect = false
@@ -213,22 +213,22 @@ namespace ClipClue.Pages {
                         StopPlayback();
 
                         // Read and encrypt the new MP3 file bytes
-                        byte[] rawSongData = File.ReadAllBytes(dlg.FileName);
-                        byte[] encryptedSongData = AudioSecurityHelper.Encrypt(rawSongData);
+                        byte[] rawTrackData = File.ReadAllBytes(dlg.FileName);
+                        byte[] encryptedTrackData = AudioSecurityHelper.Encrypt(rawTrackData);
 
-                        // Find existing blob using SongId or create a new one if it doesn't exist
-                        var blobRecord = _context.SongBlobs.FirstOrDefault(b => b.SongId == song.Id);
+                        // Find existing blob using TrackId or create a new one if it doesn't exist
+                        var blobRecord = _context.TrackBlobs.FirstOrDefault(b => b.TrackId == track.Id);
                         if (blobRecord != null) {
-                            blobRecord.Data = encryptedSongData;
+                            blobRecord.Data = encryptedTrackData;
                         } else {
-                            var newBlob = new SongBlob { SongId = song.Id, Data = encryptedSongData };
-                            _context.SongBlobs.Add(newBlob);
+                            var newBlob = new TrackBlob { TrackId = track.Id, Data = encryptedTrackData };
+                            _context.TrackBlobs.Add(newBlob);
                         }
 
                         _context.SaveChanges();
-                        MessageBox.Show($"Successfully updated the audio source for '{song.Title}'.", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Information);
+                        MessageBox.Show($"Successfully updated the audio source for '{track.Title}'.", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Information);
                     } catch (Exception ex) {
-                        MessageBox.Show($"Error changing song source: {ex.Message}", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Error);
+                        MessageBox.Show($"Error changing track source: {ex.Message}", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Error);
                     }
                 }
             }
@@ -323,16 +323,16 @@ namespace ClipClue.Pages {
             }
         }
 
-        private void PlaySong_Click(object sender, RoutedEventArgs e) {
-            if (sender is Button btn && btn.DataContext is Song song) {
+        private void PlayTrack_Click(object sender, RoutedEventArgs e) {
+            if (sender is Button btn && btn.DataContext is Track track) {
                 try {
                     // Stop any currently playing media
                     StopPlayback();
 
-                    // Fetch song audio blob from blob database using SongId
-                    var blobRecord = _context.SongBlobs.FirstOrDefault(b => b.SongId == song.Id);
+                    // Fetch track audio blob from blob database using TrackId
+                    var blobRecord = _context.TrackBlobs.FirstOrDefault(b => b.TrackId == track.Id);
                     if (blobRecord == null || blobRecord.Data == null || blobRecord.Data.Length == 0) {
-                        MessageBox.Show("Song audio data is missing from the database.", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        MessageBox.Show("Track audio data is missing from the database.", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Warning);
                         return;
                     }
 
@@ -389,37 +389,37 @@ namespace ClipClue.Pages {
             _audioStream = null;
         }
 
-        private void DeleteSong_Click(object sender, RoutedEventArgs e) {
-            if (sender is Button btn && btn.DataContext is Song song) {
-                MessageBoxResult result = MessageBox.Show($"Are you sure you want to delete '{song.Title}'?", "Confirm Delete", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+        private void DeleteTrack_Click(object sender, RoutedEventArgs e) {
+            if (sender is Button btn && btn.DataContext is Track track) {
+                MessageBoxResult result = MessageBox.Show($"Are you sure you want to delete '{track.Title}'?", "Confirm Delete", MessageBoxButton.YesNo, MessageBoxImage.Warning);
                 if (result == MessageBoxResult.Yes) {
                     StopPlayback();
-                    var blob = _context.SongBlobs.FirstOrDefault(b => b.SongId == song.Id);
-                    if (blob != null) _context.SongBlobs.Remove(blob);
+                    var blob = _context.TrackBlobs.FirstOrDefault(b => b.TrackId == track.Id);
+                    if (blob != null) _context.TrackBlobs.Remove(blob);
 
-                    _context.Songs.Remove(song);
+                    _context.Tracks.Remove(track);
                     _context.SaveChanges();
 
-                    _songsViewSource?.View.Refresh();
-                    UpdateSongCount();
+                    _tracksViewSource?.View.Refresh();
+                    UpdateTrackCount();
                 }
             }
         }
 
         // Auto-save handler for title text box when losing focus
-        private void SongTitle_LostFocus(object sender, RoutedEventArgs e) {
-            if (sender is TextBox textBox && textBox.DataContext is Song) {
+        private void TrackTitle_LostFocus(object sender, RoutedEventArgs e) {
+            if (sender is TextBox textBox && textBox.DataContext is Track) {
                 try {
                     _context.SaveChanges();
                 } catch (Exception ex) {
-                    MessageBox.Show($"Error auto-saving song title: {ex.Message}", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Error);
+                    MessageBox.Show($"Error auto-saving track title: {ex.Message}", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
         }
 
         // Auto-save handler for album selection changes
         private void AlbumComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e) {
-            if (sender is ComboBox comboBox && comboBox.DataContext is Song) {
+            if (sender is ComboBox comboBox && comboBox.DataContext is Track) {
                 if (comboBox.IsLoaded) {
                     try {
                         _context.SaveChanges();

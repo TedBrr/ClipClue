@@ -105,8 +105,8 @@
                                Margin="0,6,0,0"/>
                 </StackPanel>
 
-                <!-- On-Screen Warning Banner for if no songs case -->
-                <Border x:Name="NoSongsWarningBanner" 
+                <!-- On-Screen Warning Banner for if no tracks case -->
+                <Border x:Name="NoTracksWarningBanner" 
                         Background="#FEF2F2" 
                         BorderBrush="#FECACA" 
                         BorderThickness="1" 
@@ -114,7 +114,7 @@
                         Padding="14,12" 
                         Margin="0,0,0,24" 
                         Visibility="Collapsed">
-                    <TextBlock Text="⚠️ No songs are currently in the database. Please add songs in the management menu before starting a game." 
+                    <TextBlock Text="⚠️ No tracks are currently in the database. Please add tracks in the management menu before starting a game." 
                                Foreground="#991B1B" 
                                FontSize="13" 
                                TextWrapping="Wrap" 
@@ -123,8 +123,8 @@
 
                 <!-- Two Gamemode options -->
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,28">
-                    <Button x:Name="GuessSongButton"
-                            Click="GuessSong_Click" 
+                    <Button x:Name="GuessTrackButton"
+                            Click="GuessTrack_Click" 
                             Style="{StaticResource PrimaryButtonStyle}" 
                             Width="160" Height="160">
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">

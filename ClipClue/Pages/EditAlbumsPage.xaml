@@ -65,16 +65,32 @@
             </Setter>
         </Style>
 
-        <!-- Danger Button Style -->
-        <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource OutlineButtonStyle}">
-            <Setter Property="Foreground" Value="#DC2626"/>
-            <Setter Property="BorderBrush" Value="#FCA5A5"/>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#FEF2F2"/>
-                    <Setter Property="BorderBrush" Value="#F87171"/>
-                </Trigger>
-            </Style.Triggers>
+        <!-- Danger Button Style (Redesigned for high visibility) -->
+        <Style x:Key="DangerButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#DC2626"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#B91C1C"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#991B1B"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </Page.Resources>
 
@@ -101,7 +117,7 @@
                             <TextBlock x:Name="AlbumCountText" Text="0 Albums" FontSize="11" FontWeight="SemiBold" Foreground="#4F46E5"/>
                         </Border>
                     </StackPanel>
-                    <TextBlock Text="Manage album title, songs, and cover image." FontSize="12" Foreground="#64748B" Margin="0,2,0,0"/>
+                    <TextBlock Text="Manage album title, tracks, and cover image." FontSize="12" Foreground="#64748B" Margin="0,2,0,0"/>
                 </StackPanel>
             </Grid>
         </Border>
@@ -164,7 +180,6 @@
                                                 <Trigger Property="IsMouseOver" Value="True">
                                                     <Setter TargetName="Bd" Property="Background" Value="#F8FAFC"/>
                                                 </Trigger>
-                                                <!-- DataTrigger bound to AlbumViewModel.IsDragOver -->
                                                 <DataTrigger Binding="{Binding IsDragOver}" Value="True">
                                                     <Setter TargetName="Bd" Property="Background" Value="#E0E7FF"/>
                                                     <Setter TargetName="Bd" Property="BorderBrush" Value="#6366F1"/>
@@ -205,7 +220,7 @@
                                     <!-- Album Info -->
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
                                         <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13" Foreground="#1E293B" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Text="{Binding Songs.Count, StringFormat='{}{0} Songs'}" FontSize="11" Foreground="#64748B" Margin="0,2,0,0"/>
+                                        <TextBlock Text="{Binding Tracks.Count, StringFormat='{}{0} Tracks'}" FontSize="11" Foreground="#64748B" Margin="0,2,0,0"/>
                                     </StackPanel>
                                 </Grid>
                             </DataTemplate>
@@ -269,7 +284,7 @@
                             <!-- Actions -->
                             <Button Grid.Column="2" Content="🗑️ Delete Album" Click="DeleteAlbum_Click" 
                                     Style="{StaticResource DangerButtonStyle}" VerticalAlignment="Top"
-                                    ToolTip="Only empty albums can be deleted"/>
+                                    ToolTip="Delete this album and its contents"/>
                         </Grid>
                     </Border>
 
@@ -286,17 +301,17 @@
                             <TextBlock Text="Drag tracks to move between albums or reorder" FontSize="12" Foreground="#64748B" HorizontalAlignment="Right"/>
                         </Grid>
 
-                        <!-- Songs Droppable List Box -->
-                        <ListBox x:Name="SongsListBox" Grid.Row="1" 
-                                 ItemsSource="{Binding Songs}" 
+                        <!-- Tracks Droppable List Box -->
+                        <ListBox x:Name="TracksListBox" Grid.Row="1" 
+                                 ItemsSource="{Binding Tracks}" 
                                  AllowDrop="True"
-                                 PreviewMouseLeftButtonDown="SongListBox_PreviewMouseLeftButtonDown"
-                                 PreviewMouseMove="SongListBox_PreviewMouseMove"
-                                 PreviewMouseLeftButtonUp="SongListBox_PreviewMouseLeftButtonUp"
-                                 DragEnter="SongListBox_DragEnter"
-                                 DragLeave="SongListBox_DragLeave"
-                                 DragOver="SongListBox_DragOver"
-                                 Drop="SongListBox_Drop"
+                                 PreviewMouseLeftButtonDown="TrackListBox_PreviewMouseLeftButtonDown"
+                                 PreviewMouseMove="TrackListBox_PreviewMouseMove"
+                                 PreviewMouseLeftButtonUp="TrackListBox_PreviewMouseLeftButtonUp"
+                                 DragEnter="TrackListBox_DragEnter"
+                                 DragLeave="TrackListBox_DragLeave"
+                                 DragOver="TrackListBox_DragOver"
+                                 Drop="TrackListBox_Drop"
                                  Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1"
                                  ScrollViewer.VerticalScrollBarVisibility="Auto"
                                  Padding="8">
@@ -342,7 +357,7 @@
                                 <Style TargetType="TextBlock">
                                     <Setter Property="Visibility" Value="Collapsed"/>
                                     <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Songs.Count}" Value="0">
+                                        <DataTrigger Binding="{Binding Tracks.Count}" Value="0">
                                             <Setter Property="Visibility" Value="Visible"/>
                                         </DataTrigger>
                                     </Style.Triggers>
@@ -352,7 +367,7 @@
 
                         <!-- Footer Track Info -->
                         <Border Grid.Row="2" Margin="0,12,0,0">
-                            <TextBlock Text="{Binding Songs.Count, StringFormat='Total Tracks: {0}'}" 
+                            <TextBlock Text="{Binding Tracks.Count, StringFormat='Total Tracks: {0}'}" 
                                        FontSize="12" Foreground="#64748B" FontWeight="Medium" HorizontalAlignment="Right"/>
                         </Border>
                     </Grid>

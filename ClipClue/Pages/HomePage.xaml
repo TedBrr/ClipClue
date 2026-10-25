@@ -87,7 +87,7 @@
                                Foreground="#111827" 
                                TextAlignment="Center"/>
 
-                    <TextBlock Text="Guess the song or album from the clip!" 
+                    <TextBlock Text="Guess the track or album from the clip!" 
                                FontSize="13" 
                                Foreground="#6B7280" 
                                TextAlignment="Center" 
@@ -101,8 +101,8 @@
                             Height="48"
                             Style="{StaticResource PrimaryButtonStyle}"/>
 
-                    <Button Content="🎵  Edit Songs" 
-                            Click="EditSongsButton_Click" 
+                    <Button Content="🎵  Edit Tracks" 
+                            Click="EditTracksButton_Click" 
                             Height="48" 
                             Margin="0,16,0,0"
                             Style="{StaticResource OutlineButtonStyle}"/>

@@ -32,7 +32,7 @@ namespace ClipClue.Pages.Play {
             }
             try {
                 _context.Database.EnsureCreated();
-                _maxRounds = Math.Max(1, _context.Songs.Count());
+                _maxRounds = Math.Max(1, _context.Tracks.Count());
             } catch {
                 _maxRounds = 1;
             }
@@ -61,7 +61,7 @@ namespace ClipClue.Pages.Play {
             } else {
                 StartGameButton.IsEnabled = false;
                 WarningButton.Visibility = Visibility.Visible;
-                _warningMessage = $"Invalid input. Please enter a number between 1 and {_maxRounds} as there are {_maxRounds} songs in the database.";
+                _warningMessage = $"Invalid input. Please enter a number between 1 and {_maxRounds} as there are {_maxRounds} tracks in the database.";
                 RoundsRangeTextBlock.Text = _warningMessage;
                 RoundsRangeTextBlock.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#DC2626"));
             }

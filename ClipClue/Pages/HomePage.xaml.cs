@@ -11,8 +11,8 @@ namespace ClipClue.Pages {
             NavigationService.Navigate(new Play.PlayPage());
         }
 
-        private void EditSongsButton_Click(object sender, RoutedEventArgs e) {
-            NavigationService.Navigate(new EditSongsPage());
+        private void EditTracksButton_Click(object sender, RoutedEventArgs e) {
+            NavigationService.Navigate(new EditTracksPage());
         }
 
         private void EditAlbumsButton_Click(object sender, RoutedEventArgs e) {

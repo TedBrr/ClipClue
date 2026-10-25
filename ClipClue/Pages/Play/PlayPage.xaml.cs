@@ -5,7 +5,7 @@ using System.Windows.Navigation;
 namespace ClipClue.Pages.Play {
     public partial class PlayPage : Page {
         private AppDbContext _context = new();
-        private bool _hasSongs;
+        private bool _hasTracks;
 
         public PlayPage() {
             InitializeComponent();
@@ -16,34 +16,34 @@ namespace ClipClue.Pages.Play {
                 _context = new AppDbContext();
             }
             _context.Database.EnsureCreated();
-            CheckSongsAndShowError();
+            CheckTracksAndShowError();
         }
 
-        private void CheckSongsAndShowError() {
+        private void CheckTracksAndShowError() {
             try {
-                _hasSongs = _context.Songs.Any();
+                _hasTracks = _context.Tracks.Any();
             } catch {
-                _hasSongs = false;
+                _hasTracks = false;
             }
 
-            if (!_hasSongs) {
-                NoSongsWarningBanner.Visibility = Visibility.Visible;
-                GuessSongButton.IsEnabled = false;
+            if (!_hasTracks) {
+                NoTracksWarningBanner.Visibility = Visibility.Visible;
+                GuessTrackButton.IsEnabled = false;
                 GuessAlbumButton.IsEnabled = false;
             } else {
-                NoSongsWarningBanner.Visibility = Visibility.Collapsed;
-                GuessSongButton.IsEnabled = true;
+                NoTracksWarningBanner.Visibility = Visibility.Collapsed;
+                GuessTrackButton.IsEnabled = true;
                 GuessAlbumButton.IsEnabled = true;
             }
         }
 
-        private void GuessSong_Click(object sender, RoutedEventArgs e) {
-            if (!_hasSongs) return;
+        private void GuessTrack_Click(object sender, RoutedEventArgs e) {
+            if (!_hasTracks) return;
             NavigationService.Navigate(new GameOptionsPage(true));
         }
 
         private void GuessAlbum_Click(object sender, RoutedEventArgs e) {
-            if (!_hasSongs) return;
+            if (!_hasTracks) return;
             NavigationService.Navigate(new GameOptionsPage(false));
         }
 
