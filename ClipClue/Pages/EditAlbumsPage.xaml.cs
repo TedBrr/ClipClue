@@ -1,18 +1,23 @@
-﻿using System.Collections.ObjectModel;
+﻿using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.IO;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Navigation;
-using Microsoft.EntityFrameworkCore;
-using System.IO;
 using System.Windows.Media.Imaging;
+using Microsoft.EntityFrameworkCore;
 
 namespace ClipClue.Pages {
     public partial class EditAlbumsPage : Page, INotifyPropertyChanged {
         private AppDbContext _context = new();
         private ObservableCollection<AlbumViewModel> _albumsList = new();
+
+        private Point? _dragStartPoint = null;
+        private Song? _draggedSong = null;
 
         public ObservableCollection<AlbumViewModel> AlbumsList {
             get => _albumsList;
@@ -30,8 +35,6 @@ namespace ClipClue.Pages {
 
         private void LoadData() {
             _context.Database.EnsureCreated();
-
-            // Load albums along with their related songs
             _context.Albums.Include(a => a.Songs).Load();
 
             var dbAlbums = _context.Albums.Local.ToObservableCollection();
@@ -39,8 +42,12 @@ namespace ClipClue.Pages {
             foreach (var album in dbAlbums) {
                 _albumsList.Add(new AlbumViewModel(album));
             }
-            AlbumsItemsControl.ItemsSource = _albumsList;
+
             UpdateAlbumCount();
+
+            if (_albumsList.Count > 0) {
+                AlbumsListBox.SelectedIndex = 0;
+            }
         }
 
         private void UpdateAlbumCount() {
@@ -54,7 +61,7 @@ namespace ClipClue.Pages {
             try {
                 _context.SaveChanges();
             } catch (Exception ex) {
-                MessageBox.Show($"Error auto-saving changes: {ex.Message}", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"Error saving changes: {ex.Message}", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -75,10 +82,14 @@ namespace ClipClue.Pages {
             _albumsList.Add(vm);
             UpdateAlbumCount();
             AutoSave();
+
+            AlbumsListBox.SelectedItem = vm;
         }
 
         private void DeleteAlbum_Click(object sender, RoutedEventArgs e) {
-            if (sender is Button btn && btn.DataContext is AlbumViewModel avm) {
+            AlbumViewModel? avm = (sender as Button)?.DataContext as AlbumViewModel ?? AlbumsListBox.SelectedItem as AlbumViewModel;
+
+            if (avm != null) {
                 if (avm.Songs.Count > 0) {
                     MessageBox.Show("Only empty albums can be deleted. Please remove or drag all songs out of this album first.", "Cannot Delete Album", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
@@ -90,12 +101,16 @@ namespace ClipClue.Pages {
                     _albumsList.Remove(avm);
                     UpdateAlbumCount();
                     AutoSave();
+
+                    if (_albumsList.Count > 0) {
+                        AlbumsListBox.SelectedIndex = 0;
+                    }
                 }
             }
         }
 
         private void ChangeAlbumCover_Click(object sender, MouseButtonEventArgs e) {
-            if (sender is FrameworkElement fe && fe.DataContext is AlbumViewModel avm) {
+            if ((sender as FrameworkElement)?.DataContext is AlbumViewModel avm) {
                 Microsoft.Win32.OpenFileDialog dlg = new() {
                     Filter = "Image Files (*.jpg;*.jpeg;*.png;*.bmp)|*.jpg;*.jpeg;*.png;*.bmp"
                 };
@@ -106,7 +121,7 @@ namespace ClipClue.Pages {
                         avm.CoverImagePath = avm.AlbumEntity.CoverImagePath;
                         AutoSave();
                     } catch (Exception ex) {
-                        MessageBox.Show($"Error saving image: {ex.Message}", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Error);
+                        MessageBox.Show($"Error saving cover image: {ex.Message}", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Error);
                     }
                 }
             }
@@ -139,27 +154,53 @@ namespace ClipClue.Pages {
             context.SaveChanges();
         }
 
+        // --- Song Drag & Drop Handlers ---
+
         private void SongListBox_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e) {
-            if (sender is ListBox listBox && listBox.SelectedItem is Song song) {
-                DragDrop.DoDragDrop(listBox, song, DragDropEffects.Move);
+            if (sender is ListBox listBox) {
+                var container = FindVisualParent<ListBoxItem>((DependencyObject)e.OriginalSource);
+                if (container != null && listBox.ItemContainerGenerator.ItemFromContainer(container) is Song song) {
+                    _dragStartPoint = e.GetPosition(listBox);
+                    _draggedSong = song;
+                } else {
+                    _dragStartPoint = null;
+                    _draggedSong = null;
+                }
             }
+        }
+
+        private void SongListBox_PreviewMouseMove(object sender, MouseEventArgs e) {
+            if (_dragStartPoint != null && _draggedSong != null && sender is ListBox listBox) {
+                Point currentPosition = e.GetPosition(listBox);
+
+                if (Math.Abs(currentPosition.X - _dragStartPoint.Value.X) > SystemParameters.MinimumHorizontalDragDistance ||
+                    Math.Abs(currentPosition.Y - _dragStartPoint.Value.Y) > SystemParameters.MinimumVerticalDragDistance) {
+
+                    var songToDrag = _draggedSong;
+                    _dragStartPoint = null;
+                    _draggedSong = null;
+
+                    DragDrop.DoDragDrop(listBox, songToDrag, DragDropEffects.Move);
+                }
+            }
+        }
+
+        private void SongListBox_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e) {
+            _dragStartPoint = null;
+            _draggedSong = null;
         }
 
         private void SongListBox_DragEnter(object sender, DragEventArgs e) {
             if (sender is ListBox listBox) {
-                // Live view highlight when a dragged item enters the list box area
                 listBox.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EEF2FF"));
-                listBox.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#4F46E5"));
-                listBox.BorderThickness = new Thickness(2);
+                listBox.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#6366F1"));
             }
         }
 
         private void SongListBox_DragLeave(object sender, DragEventArgs e) {
             if (sender is ListBox listBox) {
-                // Revert highlight when item leaves list box area
-                listBox.Background = Brushes.White;
-                listBox.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#E5E7EB"));
-                listBox.BorderThickness = new Thickness(1);
+                listBox.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#F8FAFC"));
+                listBox.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#E2E8F0"));
             }
         }
 
@@ -170,32 +211,69 @@ namespace ClipClue.Pages {
 
         private void SongListBox_Drop(object sender, DragEventArgs e) {
             if (sender is ListBox targetListBox && targetListBox.DataContext is AlbumViewModel targetAlbumVm) {
-                // Reset styling back to normal
                 SongListBox_DragLeave(targetListBox, e);
 
                 if (e.Data.GetData(typeof(Song)) is Song draggedSong) {
-                    // Find source album view model
                     AlbumViewModel? sourceAlbumVm = _albumsList.FirstOrDefault(a => a.Songs.Contains(draggedSong));
 
                     if (sourceAlbumVm != null && sourceAlbumVm != targetAlbumVm) {
                         sourceAlbumVm.Songs.Remove(draggedSong);
                         targetAlbumVm.Songs.Add(draggedSong);
-
-                        // Update entity relationship using AlbumId
                         draggedSong.AlbumId = targetAlbumVm.Id;
-
-                        // Auto-save changes when an item has been moved
                         AutoSave();
                     }
                 }
             }
         }
 
+        // --- Sidebar Album Drag & Drop Handlers (Using IsDragOver Property) ---
+
+        private void AlbumItem_DragEnter(object sender, DragEventArgs e) {
+            if (sender is ListBoxItem item && item.DataContext is AlbumViewModel avm) {
+                avm.IsDragOver = true;
+            }
+        }
+
+        private void AlbumItem_DragLeave(object sender, DragEventArgs e) {
+            if (sender is ListBoxItem item && item.DataContext is AlbumViewModel avm) {
+                avm.IsDragOver = false;
+            }
+        }
+
+        private void AlbumItem_DragOver(object sender, DragEventArgs e) {
+            e.Effects = DragDropEffects.Move;
+            e.Handled = true;
+        }
+
+        private void AlbumItem_Drop(object sender, DragEventArgs e) {
+            if (sender is ListBoxItem item && item.DataContext is AlbumViewModel targetAlbumVm) {
+                targetAlbumVm.IsDragOver = false;
+
+                if (e.Data.GetData(typeof(Song)) is Song draggedSong) {
+                    AlbumViewModel? sourceAlbumVm = _albumsList.FirstOrDefault(a => a.Songs.Contains(draggedSong));
+
+                    if (sourceAlbumVm != null && sourceAlbumVm != targetAlbumVm) {
+                        sourceAlbumVm.Songs.Remove(draggedSong);
+                        targetAlbumVm.Songs.Add(draggedSong);
+                        draggedSong.AlbumId = targetAlbumVm.Id;
+                        AutoSave();
+                    }
+                }
+            }
+        }
+
+        private static T? FindVisualParent<T>(DependencyObject? child) where T : DependencyObject {
+            while (child != null) {
+                if (child is T typed) return typed;
+                child = VisualTreeHelper.GetParent(child);
+            }
+            return null;
+        }
+
         private void AlbumTitle_LostFocus(object sender, RoutedEventArgs e) {
             if (sender is TextBox textBox && textBox.DataContext is AlbumViewModel avm) {
                 if (avm.Title != avm.OriginalTitle) {
                     avm.OriginalTitle = avm.Title;
-                    // Auto-save changes when title has finished being changed
                     AutoSave();
                 }
             }
@@ -203,7 +281,7 @@ namespace ClipClue.Pages {
 
         private void BackButton_Click(object sender, RoutedEventArgs e) {
             _context.Dispose();
-            NavigationService.GoBack();
+            NavigationService?.GoBack();
         }
 
         private void Page_Unloaded(object sender, RoutedEventArgs e) {
@@ -227,6 +305,17 @@ namespace ClipClue.Pages {
         public int Id => _album.Id;
         public string OriginalTitle { get; set; }
 
+        private bool _isDragOver;
+        public bool IsDragOver {
+            get => _isDragOver;
+            set {
+                if (_isDragOver != value) {
+                    _isDragOver = value;
+                    OnPropertyChanged(nameof(IsDragOver));
+                }
+            }
+        }
+
         public string Title {
             get => _album.Title;
             set {
@@ -240,7 +329,6 @@ namespace ClipClue.Pages {
         public string? CoverImagePath {
             get => _album.CoverImagePath;
             set {
-                // Allow triggering property changed even if path string is identical (useful when overwriting the same ID file)
                 _album.CoverImagePath = value;
                 OnPropertyChanged(nameof(CoverImagePath));
                 OnPropertyChanged(nameof(CoverImageSource));
@@ -253,7 +341,6 @@ namespace ClipClue.Pages {
                 try {
                     var image = new BitmapImage();
                     image.BeginInit();
-                    // Tell WPF to ignore its internal cache so overwritten files reload immediately
                     image.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
                     image.CacheOption = BitmapCacheOption.OnLoad;
                     image.UriSource = new Uri(_album.CoverImagePath, UriKind.Absolute);
