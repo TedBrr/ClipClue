@@ -180,6 +180,12 @@ namespace ClipClue.Pages {
             if (sender is ListBox listBox) {
                 var container = FindVisualParent<ListBoxItem>((DependencyObject)e.OriginalSource);
                 if (container != null && listBox.ItemContainerGenerator.ItemFromContainer(container) is Track track) {
+                    // If the clicked item is already selected, prevent the ListBox from
+                    // clearing the multi-selection so the whole selection can be dragged.
+                    if (listBox.SelectedItems.Contains(track)) {
+                        e.Handled = true;
+                    }
+
                     _dragStartPoint = e.GetPosition(listBox);
                     _draggedTrack = track;
                 } else {
