@@ -4,11 +4,11 @@ using System.Text;
 
 namespace ClipClue {
     public static class AudioSecurityHelper {
-        private static readonly string Passphrase = "ClipClueMasterKeyForTracks!0123";
+        private static readonly string Subheading = "Guess the track or album from the clip!";
 
         private static (byte[] key, byte[] iv) GetKeyAndIv() {
             using var sha256 = SHA256.Create();
-            byte[] fullHash = sha256.ComputeHash(Encoding.UTF8.GetBytes(Passphrase));
+            byte[] fullHash = sha256.ComputeHash(Encoding.UTF8.GetBytes(Subheading));
 
             // Take the first 32 bytes for a 256-bit AES key
             byte[] key = new byte[32];
