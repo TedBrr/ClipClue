@@ -135,6 +135,11 @@ namespace ClipClue.Pages.Play {
 
             // Auto-play next song
             PlayClip();
+
+            // Focus the guess text box for the new round
+            Dispatcher.BeginInvoke(new Action(() => {
+                GuessTextBox.Focus();
+            }), DispatcherPriority.Loaded);
         }
 
         private void UpdateProgressUI() {
@@ -389,6 +394,11 @@ namespace ClipClue.Pages.Play {
             // Pop up the reveal modal overlay
             RevealOverlay.Visibility = Visibility.Visible;
             UpdateProgressUI();
+
+            // Ensure NextButton receives focus so pressing Enter clears the popup and proceeds
+            Dispatcher.BeginInvoke(new Action(() => {
+                NextButton.Focus();
+            }), DispatcherPriority.Loaded);
         }
 
         private void LoadCoverImage(string? path) {
