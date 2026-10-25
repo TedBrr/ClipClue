@@ -265,11 +265,66 @@ namespace ClipClue.Pages.Play {
         }
 
         private void GuessTextBox_KeyDown(object sender, KeyEventArgs e) {
-            if (e.Key == Key.Enter && SubmitGuessButton.IsEnabled) {
-                SubmitGuessButton_Click(sender, e);
-            } else if (e.Key == Key.Down && SuggestionsBorder.Visibility == Visibility.Visible && SuggestionsListBox.Items.Count > 0) {
-                SuggestionsListBox.Focus();
-                SuggestionsListBox.SelectedIndex = 0;
+            if (e.Key == Key.Enter) {
+                if (SubmitGuessButton.IsEnabled) {
+                    SubmitGuessButton_Click(sender, e);
+                    e.Handled = true;
+                }
+            } else if (e.Key == Key.Tab) {
+                // Tab to select/autocomplete the top suggestion
+                if (SuggestionsBorder.Visibility == Visibility.Visible && SuggestionsListBox.Items.Count > 0) {
+                    if (SuggestionsListBox.SelectedItem == null) {
+                        SuggestionsListBox.SelectedIndex = 0;
+                    }
+                    if (SuggestionsListBox.SelectedItem is string selected) {
+                        GuessTextBox.Text = selected;
+                        SuggestionsBorder.Visibility = Visibility.Collapsed;
+                        SubmitGuessButton.IsEnabled = true;
+                        GuessTextBox.CaretIndex = GuessTextBox.Text.Length;
+                        e.Handled = true;
+                    }
+                }
+            } else if (e.Key == Key.Down) {
+                // Move focus down into the suggestions list
+                if (SuggestionsBorder.Visibility == Visibility.Visible && SuggestionsListBox.Items.Count > 0) {
+                    SuggestionsListBox.Focus();
+                    if (SuggestionsListBox.SelectedIndex < 0) {
+                        SuggestionsListBox.SelectedIndex = 0;
+                    }
+                    e.Handled = true;
+                }
+            }
+        }
+
+        private void SuggestionsListBox_KeyDown(object sender, KeyEventArgs e) {
+            if (e.Key == Key.Enter || e.Key == Key.Tab) {
+                if (SuggestionsListBox.SelectedItem is string selected) {
+                    GuessTextBox.Text = selected;
+                    SuggestionsBorder.Visibility = Visibility.Collapsed;
+                    SubmitGuessButton.IsEnabled = true;
+                    GuessTextBox.Focus();
+                    GuessTextBox.CaretIndex = GuessTextBox.Text.Length;
+                    e.Handled = true;
+                }
+            } else if (e.Key == Key.Escape) {
+                SuggestionsBorder.Visibility = Visibility.Collapsed;
+                GuessTextBox.Focus();
+                e.Handled = true;
+            }
+        }
+
+        private void Page_PreviewKeyDown(object sender, KeyEventArgs e) {
+            // Global shortcuts when overlays are active
+            if (RevealOverlay.Visibility == Visibility.Visible) {
+                if (e.Key == Key.Enter || e.Key == Key.Space) {
+                    NextButton_Click(sender, e);
+                    e.Handled = true;
+                }
+            } else if (GameOverOverlay.Visibility == Visibility.Visible) {
+                if (e.Key == Key.Enter) {
+                    BackToOptions_Click(sender, e);
+                    e.Handled = true;
+                }
             }
         }
 
@@ -348,6 +403,7 @@ namespace ClipClue.Pages.Play {
                 // keep placeholder
             }
         }
+
 
         private void NextButton_Click(object sender, RoutedEventArgs e) {
             if (_currentRound >= _totalRounds) {
