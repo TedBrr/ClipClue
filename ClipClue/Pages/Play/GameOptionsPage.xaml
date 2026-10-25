@@ -65,7 +65,113 @@
             </Setter>
         </Style>
 
-        <!-- Slider Style -->
+        <!-- Segmented Control Button Styles -->
+        <Style x:Key="SegmentedFirstButtonStyle" TargetType="RadioButton">
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Foreground" Value="#4B5563"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Border" 
+                                Background="Transparent" 
+                                CornerRadius="6" 
+                                Padding="4,8"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                              VerticalAlignment="Center"
+                                              TextBlock.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="#111827"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="White"/>
+                                <Setter Property="Foreground" Value="#111827"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                <Setter TargetName="Border" Property="Effect">
+                                    <Setter.Value>
+                                        <DropShadowEffect BlurRadius="4" ShadowDepth="1" Opacity="0.1" Direction="270"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SegmentedMiddleButtonStyle" TargetType="RadioButton" BasedOn="{StaticResource SegmentedFirstButtonStyle}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Border" 
+                                Background="Transparent" 
+                                CornerRadius="6" 
+                                Padding="4,8"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                              VerticalAlignment="Center"
+                                              TextBlock.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="#111827"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="White"/>
+                                <Setter Property="Foreground" Value="#111827"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                <Setter TargetName="Border" Property="Effect">
+                                    <Setter.Value>
+                                        <DropShadowEffect BlurRadius="4" ShadowDepth="1" Opacity="0.1" Direction="270"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SegmentedLastButtonStyle" TargetType="RadioButton" BasedOn="{StaticResource SegmentedFirstButtonStyle}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Border" 
+                                Background="Transparent" 
+                                CornerRadius="6"
+                                Padding="4,8"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" 
+                                              VerticalAlignment="Center"
+                                              TextBlock.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="#111827"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Border" Property="Background" Value="White"/>
+                                <Setter Property="Foreground" Value="#111827"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                <Setter TargetName="Border" Property="Effect">
+                                    <Setter.Value>
+                                        <DropShadowEffect BlurRadius="4" ShadowDepth="1" Opacity="0.1" Direction="270"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Modern Slider Style -->
         <Style x:Key="ModernSliderStyle" TargetType="Slider">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderBrush" Value="Transparent"/>
@@ -172,14 +278,19 @@
                         <ComboBoxItem Content="20"/>
                     </ComboBox>
 
-                    <!-- Audio Clip Point -->
+                    <!-- Audio Clip Starting Point -->
                     <TextBlock Text="Clip Starting Point" FontSize="13" FontWeight="SemiBold" Foreground="#374151" Margin="0,0,0,6"/>
-                    <ComboBox x:Name="ClipPointComboBox" Height="40" FontSize="14" Padding="8,4" Margin="0,0,0,16">
-                        <ComboBoxItem Content="Beginning"/>
-                        <ComboBoxItem Content="Middle"/>
-                        <ComboBoxItem Content="End"/>
-                        <ComboBoxItem Content="Random" IsSelected="True"/>
-                    </ComboBox>
+                    <Border Background="#E5E7EB" 
+                            CornerRadius="8" 
+                            Padding="2" 
+                            Margin="0,0,0,16">
+                        <UniformGrid Columns="4">
+                            <RadioButton x:Name="ClipPointRandom" Content="Random" GroupName="ClipPointGroup" Style="{StaticResource SegmentedLastButtonStyle}" IsChecked="True"/>
+                            <RadioButton x:Name="ClipPointBeginning" Content="Beginning" GroupName="ClipPointGroup" Style="{StaticResource SegmentedFirstButtonStyle}"/>
+                            <RadioButton x:Name="ClipPointMiddle" Content="Middle" GroupName="ClipPointGroup" Style="{StaticResource SegmentedMiddleButtonStyle}"/>
+                            <RadioButton x:Name="ClipPointEnd" Content="End" GroupName="ClipPointGroup" Style="{StaticResource SegmentedMiddleButtonStyle}"/>
+                        </UniformGrid>
+                    </Border>
 
                     <!-- Clip Length Slider -->
                     <Grid Margin="0,0,0,24">
@@ -193,12 +304,12 @@
                         </Grid.ColumnDefinitions>
 
                         <TextBlock Grid.Row="0" Grid.Column="0" Text="Clip Length" FontSize="13" FontWeight="SemiBold" Foreground="#374151"/>
-                        <TextBlock Grid.Row="0" Grid.Column="1" x:Name="ClipLengthValueText" Text="4.0s" FontSize="13" FontWeight="SemiBold" Foreground="#2563EB"/>
+                        <TextBlock Grid.Row="0" Grid.Column="1" x:Name="ClipLengthValueText" Text="3.0s" FontSize="13" FontWeight="SemiBold" Foreground="#2563EB"/>
 
                         <Slider Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" 
                                 x:Name="ClipLengthSlider" 
                                 Style="{StaticResource ModernSliderStyle}"
-                                Minimum="0.5" Maximum="5.0" Value="4.0" TickFrequency="0.5" IsSnapToTickEnabled="True"
+                                Minimum="0.5" Maximum="5.0" Value="3.0" TickFrequency="0.5" IsSnapToTickEnabled="True"
                                 IsMoveToPointEnabled="True"
                                 ValueChanged="ClipLengthSlider_ValueChanged"
                                 Margin="0,8,0,0"/>
