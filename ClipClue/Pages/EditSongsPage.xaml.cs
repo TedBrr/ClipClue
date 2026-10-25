@@ -109,7 +109,7 @@ namespace ClipClue.Pages {
                 foreach (string filePath in dlg.FileNames) {
                     byte[] rawSongData = File.ReadAllBytes(filePath);
 
-                    var (metaTitle, metaAlbum) = ExtractMp3Metadata(filePath);
+                    var (metaTitle, metaAlbum, metaCover) = ExtractMp3Metadata(filePath);
 
                     // Default to filename if song title metadata is missing
                     string songTitle = string.IsNullOrWhiteSpace(metaTitle)
@@ -135,7 +135,10 @@ namespace ClipClue.Pages {
                     if (existingAlbum != null) {
                         albumId = existingAlbum.Id;
                     } else {
-                        var newAlbum = new Album { Title = albumNameToUse };
+                        var newAlbum = new Album {
+                            Title = albumNameToUse,
+                            CoverImage = metaCover
+                        };
                         _context.Albums.Add(newAlbum);
                         _context.SaveChanges();
                         albumId = newAlbum.Id;
@@ -191,11 +194,12 @@ namespace ClipClue.Pages {
             }
         }
 
-        private static (string title, string album) ExtractMp3Metadata(string filePath) {
+        private static (string title, string album, byte[]? coverImage) ExtractMp3Metadata(string filePath) {
             try {
                 byte[] bytes = File.ReadAllBytes(filePath);
                 string title = string.Empty;
                 string album = string.Empty;
+                byte[]? coverImage = null;
 
                 // Check ID3v2 at start
                 if (bytes.Length > 10 && bytes[0] == 'I' && bytes[1] == 'D' && bytes[2] == '3') {
@@ -214,6 +218,41 @@ namespace ClipClue.Pages {
                             int encoding = bytes[cursor + 10];
                             Encoding enc = encoding == 1 ? Encoding.Unicode : Encoding.UTF8;
                             album = enc.GetString(bytes, cursor + 11, frameSize - 1).Trim('\0', ' ');
+                        } else if (frameId == "APIC") {
+                            try {
+                                int picDataOffset = cursor + 10;
+                                int encoding = bytes[picDataOffset];
+                                int currentPos = picDataOffset + 1;
+
+                                int mimeEnd = currentPos;
+                                while (mimeEnd < picDataOffset + frameSize && bytes[mimeEnd] != 0) {
+                                    mimeEnd++;
+                                }
+                                currentPos = mimeEnd + 1;
+
+                                if (currentPos < picDataOffset + frameSize) {
+                                    byte pictureType = bytes[currentPos];
+                                    currentPos++;
+
+                                    if (encoding == 1 || encoding == 2) {
+                                        while (currentPos < picDataOffset + frameSize - 1 && !(bytes[currentPos] == 0 && bytes[currentPos + 1] == 0)) {
+                                            currentPos += 2;
+                                        }
+                                        currentPos += 2;
+                                    } else {
+                                        while (currentPos < picDataOffset + frameSize && bytes[currentPos] != 0) {
+                                            currentPos++;
+                                        }
+                                        currentPos += 1;
+                                    }
+
+                                    int imgDataLength = (picDataOffset + frameSize) - currentPos;
+                                    if (imgDataLength > 0) {
+                                        coverImage = new byte[imgDataLength];
+                                        Array.Copy(bytes, currentPos, coverImage, 0, imgDataLength);
+                                    }
+                                }
+                            } catch { }
                         }
                         cursor += 10 + frameSize;
                     }
@@ -234,9 +273,13 @@ namespace ClipClue.Pages {
                     }
                 }
 
-                return (string.IsNullOrWhiteSpace(title) ? string.Empty : title, string.IsNullOrWhiteSpace(album) ? string.Empty : album);
+                return (
+                    string.IsNullOrWhiteSpace(title) ? string.Empty : title,
+                    string.IsNullOrWhiteSpace(album) ? string.Empty : album,
+                    coverImage
+                );
             } catch {
-                return (string.Empty, string.Empty);
+                return (string.Empty, string.Empty, null);
             }
         }
 

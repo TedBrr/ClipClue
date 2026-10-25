@@ -122,19 +122,41 @@
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
 
-                                        <!-- Album Title & Delete Button Header -->
+                                        <!-- Album Cover, Title & Delete Button Header -->
                                         <Grid Grid.Row="0" Margin="0,0,0,10">
                                             <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="64"/>
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
-                                            <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" 
+
+                                            <!-- Album Cover Thumbnail -->
+                                            <Border Grid.Column="0" Width="64" Height="64" CornerRadius="6" BorderBrush="#D1D5DB" BorderThickness="1" Background="#E5E7EB" Margin="0,0,12,0" Cursor="Hand" ToolTip="Click to change album cover" MouseLeftButtonDown="ChangeAlbumCover_Click">
+                                                <Grid>
+                                                    <Image Source="{Binding CoverImageSource}" Stretch="UniformToFill"/>
+                                                    <TextBlock Text="🎵" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                        <TextBlock.Style>
+                                                            <Style TargetType="TextBlock">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding CoverImageSource}" Value="{x:Null}">
+                                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                                    </DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </TextBlock.Style>
+                                                    </TextBlock>
+                                                </Grid>
+                                            </Border>
+
+                                            <TextBox Grid.Column="1" Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" 
                                                      FontSize="15" FontWeight="Bold" Foreground="#1F2937" 
                                                      VerticalContentAlignment="Center" Padding="8,6"
                                                      Background="White" BorderBrush="#D1D5DB" BorderThickness="1"
                                                      LostFocus="AlbumTitle_LostFocus"/>
-                                            <Button Grid.Column="1" Content="🗑️ Delete" Click="DeleteAlbum_Click" 
+                                            <Button Grid.Column="2" Content="🗑️ Delete" Click="DeleteAlbum_Click" 
                                                     Height="32" Padding="10,0" Margin="8,0,0,0" Cursor="Hand" 
+                                                    VerticalAlignment="Center"
                                                     ToolTip="Delete Album (Only empty albums can be deleted)"
                                                     Style="{StaticResource OutlineButtonStyle}"/>
                                         </Grid>

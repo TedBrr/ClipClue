@@ -6,6 +6,8 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Navigation;
 using Microsoft.EntityFrameworkCore;
+using System.IO;
+using System.Windows.Media.Imaging;
 
 namespace ClipClue.Pages {
     public partial class EditAlbumsPage : Page, INotifyPropertyChanged {
@@ -88,6 +90,24 @@ namespace ClipClue.Pages {
                     _albumsList.Remove(avm);
                     UpdateAlbumCount();
                     AutoSave();
+                }
+            }
+        }
+
+        private void ChangeAlbumCover_Click(object sender, MouseButtonEventArgs e) {
+            if (sender is FrameworkElement fe && fe.DataContext is AlbumViewModel avm) {
+                Microsoft.Win32.OpenFileDialog dlg = new() {
+                    Filter = "Image Files (*.jpg;*.jpeg;*.png;*.bmp)|*.jpg;*.jpeg;*.png;*.bmp|All Files (*.*)|*.*"
+                };
+
+                if (dlg.ShowDialog() == true) {
+                    try {
+                        byte[] imageBytes = File.ReadAllBytes(dlg.FileName);
+                        avm.CoverImage = imageBytes;
+                        AutoSave();
+                    } catch (Exception ex) {
+                        MessageBox.Show($"Error loading image: {ex.Message}", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Error);
+                    }
                 }
             }
         }
@@ -186,6 +206,35 @@ namespace ClipClue.Pages {
                 if (_album.Title != value) {
                     _album.Title = value;
                     OnPropertyChanged(nameof(Title));
+                }
+            }
+        }
+
+        public byte[]? CoverImage {
+            get => _album.CoverImage;
+            set {
+                if (_album.CoverImage != value) {
+                    _album.CoverImage = value;
+                    OnPropertyChanged(nameof(CoverImage));
+                    OnPropertyChanged(nameof(CoverImageSource));
+                }
+            }
+        }
+
+        public ImageSource? CoverImageSource {
+            get {
+                if (_album.CoverImage == null || _album.CoverImage.Length == 0) return null;
+                try {
+                    using var ms = new MemoryStream(_album.CoverImage);
+                    var image = new BitmapImage();
+                    image.BeginInit();
+                    image.CacheOption = BitmapCacheOption.OnLoad;
+                    image.StreamSource = ms;
+                    image.EndInit();
+                    image.Freeze();
+                    return image;
+                } catch {
+                    return null;
                 }
             }
         }
