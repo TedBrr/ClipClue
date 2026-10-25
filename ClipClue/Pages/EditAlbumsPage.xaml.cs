@@ -200,7 +200,15 @@ namespace ClipClue.Pages {
                     _dragStartPoint = null;
                     _draggedTrack = null;
 
-                    DragDrop.DoDragDrop(listBox, trackToDrag, DragDropEffects.Move);
+                    // Collect all selected tracks if the dragged item is part of the selection, otherwise drag just that item
+                    List<Track> tracksToDrag;
+                    if (listBox.SelectedItems.Contains(trackToDrag)) {
+                        tracksToDrag = listBox.SelectedItems.Cast<Track>().ToList();
+                    } else {
+                        tracksToDrag = new List<Track> { trackToDrag };
+                    }
+
+                    DragDrop.DoDragDrop(listBox, tracksToDrag, DragDropEffects.Move);
                 }
             }
         }
@@ -233,9 +241,22 @@ namespace ClipClue.Pages {
             if (sender is ListBox targetListBox && targetListBox.DataContext is AlbumViewModel targetAlbumVm) {
                 TrackListBox_DragLeave(targetListBox, e);
 
-                if (e.Data.GetData(typeof(Track)) is Track draggedTrack) {
+                if (e.Data.GetData(typeof(List<Track>)) is List<Track> draggedTracks) {
+                    bool changed = false;
+                    foreach (var draggedTrack in draggedTracks) {
+                        AlbumViewModel? sourceAlbumVm = _albumsList.FirstOrDefault(a => a.Tracks.Contains(draggedTrack));
+                        if (sourceAlbumVm != null && sourceAlbumVm != targetAlbumVm) {
+                            sourceAlbumVm.Tracks.Remove(draggedTrack);
+                            targetAlbumVm.Tracks.Add(draggedTrack);
+                            draggedTrack.AlbumId = targetAlbumVm.Id;
+                            changed = true;
+                        }
+                    }
+                    if (changed) {
+                        AutoSave();
+                    }
+                } else if (e.Data.GetData(typeof(Track)) is Track draggedTrack) {
                     AlbumViewModel? sourceAlbumVm = _albumsList.FirstOrDefault(a => a.Tracks.Contains(draggedTrack));
-
                     if (sourceAlbumVm != null && sourceAlbumVm != targetAlbumVm) {
                         sourceAlbumVm.Tracks.Remove(draggedTrack);
                         targetAlbumVm.Tracks.Add(draggedTrack);
@@ -269,9 +290,22 @@ namespace ClipClue.Pages {
             if (sender is ListBoxItem item && item.DataContext is AlbumViewModel targetAlbumVm) {
                 targetAlbumVm.IsDragOver = false;
 
-                if (e.Data.GetData(typeof(Track)) is Track draggedTrack) {
+                if (e.Data.GetData(typeof(List<Track>)) is List<Track> draggedTracks) {
+                    bool changed = false;
+                    foreach (var draggedTrack in draggedTracks) {
+                        AlbumViewModel? sourceAlbumVm = _albumsList.FirstOrDefault(a => a.Tracks.Contains(draggedTrack));
+                        if (sourceAlbumVm != null && sourceAlbumVm != targetAlbumVm) {
+                            sourceAlbumVm.Tracks.Remove(draggedTrack);
+                            targetAlbumVm.Tracks.Add(draggedTrack);
+                            draggedTrack.AlbumId = targetAlbumVm.Id;
+                            changed = true;
+                        }
+                    }
+                    if (changed) {
+                        AutoSave();
+                    }
+                } else if (e.Data.GetData(typeof(Track)) is Track draggedTrack) {
                     AlbumViewModel? sourceAlbumVm = _albumsList.FirstOrDefault(a => a.Tracks.Contains(draggedTrack));
-
                     if (sourceAlbumVm != null && sourceAlbumVm != targetAlbumVm) {
                         sourceAlbumVm.Tracks.Remove(draggedTrack);
                         targetAlbumVm.Tracks.Add(draggedTrack);

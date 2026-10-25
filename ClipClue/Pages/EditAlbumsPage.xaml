@@ -298,12 +298,13 @@
 
                         <Grid Grid.Row="0" Margin="0,0,0,12">
                             <TextBlock Text="Album Tracks" FontSize="14" FontWeight="Bold" Foreground="#1E293B"/>
-                            <TextBlock Text="Drag tracks to move between albums or reorder" FontSize="12" Foreground="#64748B" HorizontalAlignment="Right"/>
+                            <TextBlock Text="Tick checkboxes to multi-select and drag tracks between albums" FontSize="12" Foreground="#64748B" HorizontalAlignment="Right"/>
                         </Grid>
 
                         <!-- Tracks Droppable List Box -->
                         <ListBox x:Name="TracksListBox" Grid.Row="1" 
                                  ItemsSource="{Binding Tracks}" 
+                                 SelectionMode="Extended"
                                  AllowDrop="True"
                                  PreviewMouseLeftButtonDown="TrackListBox_PreviewMouseLeftButtonDown"
                                  PreviewMouseMove="TrackListBox_PreviewMouseMove"
@@ -329,6 +330,10 @@
                                                     <Trigger Property="IsMouseOver" Value="True">
                                                         <Setter TargetName="ItemBorder" Property="BorderBrush" Value="#4F46E5"/>
                                                     </Trigger>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter TargetName="ItemBorder" Property="Background" Value="#EEF2FF"/>
+                                                        <Setter TargetName="ItemBorder" Property="BorderBrush" Value="#6366F1"/>
+                                                    </Trigger>
                                                 </ControlTemplate.Triggers>
                                             </ControlTemplate>
                                         </Setter.Value>
@@ -342,7 +347,8 @@
                                             <ColumnDefinition Width="Auto"/>
                                             <ColumnDefinition Width="*"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Text="≡" FontSize="14" Foreground="#94A3B8" Margin="0,0,12,0" VerticalAlignment="Center" Cursor="SizeAll"/>
+                                        <CheckBox IsChecked="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=IsSelected, Mode=TwoWay}" 
+                                                  VerticalAlignment="Center" Margin="0,0,12,0" Cursor="Hand"/>
                                         <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="13" Foreground="#334155" FontWeight="Medium" VerticalAlignment="Center"/>
                                     </Grid>
                                 </DataTemplate>
