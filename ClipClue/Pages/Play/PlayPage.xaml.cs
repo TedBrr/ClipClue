@@ -2,7 +2,7 @@
 using System.Windows.Controls;
 using System.Windows.Navigation;
 
-namespace ClipClue.Pages {
+namespace ClipClue.Pages.Play {
     public partial class PlayPage : Page {
         public PlayPage() {
             InitializeComponent();
