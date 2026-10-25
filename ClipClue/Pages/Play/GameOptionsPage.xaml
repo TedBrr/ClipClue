@@ -13,7 +13,7 @@
     <Page.Resources>
         <!-- Primary Action Button Style -->
         <Style x:Key="PrimaryButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="#2563EB"/>
+            <Setter Property="Background" Value="#cd6e00"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontSize" Value="15"/>
@@ -30,13 +30,13 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#1D4ED8"/>
+                                <Setter Property="Background" Value="#b56200"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter Property="Background" Value="#1E40AF"/>
+                                <Setter Property="Background" Value="#9e5500"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Background" Value="#9CA3AF"/>
+                                <Setter Property="Background" Value="#c5bcaf"/>
                                 <Setter Property="Cursor" Value="No"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -47,9 +47,9 @@
 
         <!-- Secondary Outline Button Style -->
         <Style x:Key="OutlineButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="Foreground" Value="#374151"/>
-            <Setter Property="BorderBrush" Value="#D1D5DB"/>
+            <Setter Property="Background" Value="#ffffff"/>
+            <Setter Property="Foreground" Value="#716051"/>
+            <Setter Property="BorderBrush" Value="#d6cfc7"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -63,12 +63,12 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#F3F4F6"/>
+                                <Setter Property="Background" Value="#F1EDE9"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Background" Value="#F9FAFB"/>
-                                <Setter Property="Foreground" Value="#9CA3AF"/>
-                                <Setter Property="BorderBrush" Value="#E5E7EB"/>
+                                <Setter Property="Background" Value="#FDFCFB"/>
+                                <Setter Property="Foreground" Value="#c5bcaf"/>
+                                <Setter Property="BorderBrush" Value="#E3DDD7"/>
                                 <Setter Property="Cursor" Value="No"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -83,7 +83,7 @@
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="Medium"/>
-            <Setter Property="Foreground" Value="#4B5563"/>
+            <Setter Property="Foreground" Value="#716051"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -99,11 +99,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="#111827"/>
+                                <Setter Property="Foreground" Value="#1A120B"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Border" Property="Background" Value="White"/>
-                                <Setter Property="Foreground" Value="#111827"/>
+                                <Setter TargetName="Border" Property="Background" Value="#ffffff"/>
+                                <Setter Property="Foreground" Value="#1A120B"/>
                                 <Setter Property="FontWeight" Value="SemiBold"/>
                                 <Setter TargetName="Border" Property="Effect">
                                     <Setter.Value>
@@ -132,11 +132,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="#111827"/>
+                                <Setter Property="Foreground" Value="#1A120B"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Border" Property="Background" Value="White"/>
-                                <Setter Property="Foreground" Value="#111827"/>
+                                <Setter TargetName="Border" Property="Background" Value="#ffffff"/>
+                                <Setter Property="Foreground" Value="#1A120B"/>
                                 <Setter Property="FontWeight" Value="SemiBold"/>
                                 <Setter TargetName="Border" Property="Effect">
                                     <Setter.Value>
@@ -165,11 +165,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="#111827"/>
+                                <Setter Property="Foreground" Value="#1A120B"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Border" Property="Background" Value="White"/>
-                                <Setter Property="Foreground" Value="#111827"/>
+                                <Setter TargetName="Border" Property="Background" Value="#ffffff"/>
+                                <Setter Property="Foreground" Value="#1A120B"/>
                                 <Setter Property="FontWeight" Value="SemiBold"/>
                                 <Setter TargetName="Border" Property="Effect">
                                     <Setter.Value>
@@ -194,7 +194,7 @@
                             <!-- Track Background -->
                             <Border x:Name="TrackBackground" 
                                     Height="6" 
-                                    Background="#E5E7EB" 
+                                    Background="#E3DDD7" 
                                     CornerRadius="3" 
                                     VerticalAlignment="Center"/>
 
@@ -204,7 +204,7 @@
                                     <RepeatButton Focusable="False" IsHitTestVisible="False">
                                         <RepeatButton.Template>
                                             <ControlTemplate TargetType="RepeatButton">
-                                                <Border Background="#2563EB" Height="6" CornerRadius="3,0,0,3" VerticalAlignment="Center"/>
+                                                <Border Background="#cd6e00" Height="6" CornerRadius="3,0,0,3" VerticalAlignment="Center"/>
                                             </ControlTemplate>
                                         </RepeatButton.Template>
                                     </RepeatButton>
@@ -223,8 +223,8 @@
                                         <Thumb.Template>
                                             <ControlTemplate TargetType="Thumb">
                                                 <Border x:Name="ThumbBorder" 
-                                                        Background="#2563EB" 
-                                                        BorderBrush="White" 
+                                                        Background="#cd6e00" 
+                                                        BorderBrush="#ffffff" 
                                                         BorderThickness="2" 
                                                         CornerRadius="9">
                                                     <Border.Effect>
@@ -233,10 +233,10 @@
                                                 </Border>
                                                 <ControlTemplate.Triggers>
                                                     <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter TargetName="ThumbBorder" Property="Background" Value="#1D4ED8"/>
+                                                        <Setter TargetName="ThumbBorder" Property="Background" Value="#b56200"/>
                                                     </Trigger>
                                                     <Trigger Property="IsDragging" Value="True">
-                                                        <Setter TargetName="ThumbBorder" Property="Background" Value="#1E40AF"/>
+                                                        <Setter TargetName="ThumbBorder" Property="Background" Value="#9e5500"/>
                                                     </Trigger>
                                                 </ControlTemplate.Triggers>
                                             </ControlTemplate>
@@ -251,13 +251,13 @@
         </Style>
     </Page.Resources>
 
-    <Grid Background="#F3F4F6">
+    <Grid Background="#FDFCFB">
         <!-- Outer Card Container -->
-        <Border Background="White" 
+        <Border Background="#ffffff" 
                 CornerRadius="16" 
                 Margin="24" 
                 Padding="40,32" 
-                BorderBrush="#E5E7EB" 
+                BorderBrush="#E3DDD7" 
                 BorderThickness="1"
                 MaxWidth="480"
                 HorizontalAlignment="Center" 
@@ -269,12 +269,12 @@
                     <TextBlock Text="Game Options"
                                FontSize="26" 
                                FontWeight="Bold" 
-                               Foreground="#111827" 
+                               Foreground="#1A120B" 
                                TextAlignment="Center"/>
 
                     <TextBlock x:Name="SubtitleTextBlock" Text="Selected Mode: Album"
                                FontSize="13" 
-                               Foreground="#6B7280" 
+                               Foreground="#716051" 
                                TextAlignment="Center" 
                                Margin="0,4,0,0"/>
                 </StackPanel>
@@ -282,7 +282,7 @@
                 <!-- Options Form -->
                 <StackPanel>
                     <!-- Number of Rounds -->
-                    <TextBlock Text="Number of Rounds" FontSize="13" FontWeight="SemiBold" Foreground="#374151" Margin="0,0,0,6"/>
+                    <TextBlock Text="Number of Rounds" FontSize="13" FontWeight="SemiBold" Foreground="#1A120B" Margin="0,0,0,6"/>
                     <Grid Margin="0,0,0,4">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -290,8 +290,8 @@
                         </Grid.ColumnDefinitions>
 
                         <Border Grid.Column="0" 
-                                Background="White" 
-                                BorderBrush="#D1D5DB" 
+                                Background="#ffffff" 
+                                BorderBrush="#d6cfc7" 
                                 BorderThickness="1" 
                                 CornerRadius="8" 
                                 Height="40" 
@@ -334,11 +334,11 @@
                             </Button.Template>
                         </Button>
                     </Grid>
-                    <TextBlock x:Name="RoundsRangeTextBlock" Text="Allowed: 1 - 5 rounds" FontSize="11" Foreground="#6B7280" Margin="0,0,0,16" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="RoundsRangeTextBlock" Text="Allowed: 1 - 5 rounds" FontSize="11" Foreground="#716051" Margin="0,0,0,16" TextWrapping="Wrap"/>
 
                     <!-- Audio Clip Starting Point -->
-                    <TextBlock Text="Clip Starting Point" FontSize="13" FontWeight="SemiBold" Foreground="#374151" Margin="0,0,0,6"/>
-                    <Border Background="#E5E7EB" 
+                    <TextBlock Text="Clip Starting Point" FontSize="13" FontWeight="SemiBold" Foreground="#1A120B" Margin="0,0,0,6"/>
+                    <Border Background="#E3DDD7" 
                             CornerRadius="8" 
                             Padding="2" 
                             Margin="0,0,0,16">
@@ -361,8 +361,8 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Clip Length" FontSize="13" FontWeight="SemiBold" Foreground="#374151"/>
-                        <TextBlock Grid.Row="0" Grid.Column="1" x:Name="ClipLengthValueText" Text="4.0s" FontSize="13" FontWeight="SemiBold" Foreground="#2563EB"/>
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Clip Length" FontSize="13" FontWeight="SemiBold" Foreground="#1A120B"/>
+                        <TextBlock Grid.Row="0" Grid.Column="1" x:Name="ClipLengthValueText" Text="4.0s" FontSize="13" FontWeight="SemiBold" Foreground="#cd6e00"/>
 
                         <Slider Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" 
                                 x:Name="ClipLengthSlider" 

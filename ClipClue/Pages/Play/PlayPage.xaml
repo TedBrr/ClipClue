@@ -12,7 +12,7 @@
 
     <Page.Resources>
         <Style x:Key="PrimaryButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="#2563EB"/>
+            <Setter Property="Background" Value="#cd6e00"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontSize" Value="15"/>
@@ -29,13 +29,13 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#1D4ED8"/>
+                                <Setter Property="Background" Value="#b56200"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter Property="Background" Value="#1E40AF"/>
+                                <Setter Property="Background" Value="#9e5500"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Background" Value="#9CA3AF"/>
+                                <Setter Property="Background" Value="#c5bcaf"/>
                                 <Setter Property="Cursor" Value="No"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -46,9 +46,9 @@
 
         <!-- Secondary Outline Button Style -->
         <Style x:Key="OutlineButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="Foreground" Value="#374151"/>
-            <Setter Property="BorderBrush" Value="#D1D5DB"/>
+            <Setter Property="Background" Value="#ffffff"/>
+            <Setter Property="Foreground" Value="#716051"/>
+            <Setter Property="BorderBrush" Value="#d6cfc7"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -62,12 +62,12 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#F3F4F6"/>
+                                <Setter Property="Background" Value="#F1EDE9"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Background" Value="#F9FAFB"/>
-                                <Setter Property="Foreground" Value="#9CA3AF"/>
-                                <Setter Property="BorderBrush" Value="#E5E7EB"/>
+                                <Setter Property="Background" Value="#FDFCFB"/>
+                                <Setter Property="Foreground" Value="#c5bcaf"/>
+                                <Setter Property="BorderBrush" Value="#E3DDD7"/>
                                 <Setter Property="Cursor" Value="No"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -77,13 +77,13 @@
         </Style>
     </Page.Resources>
 
-    <Grid Background="#F3F4F6">
+    <Grid Background="#FDFCFB">
         <!-- Outer Card Container -->
-        <Border Background="White" 
+        <Border Background="#ffffff" 
                 CornerRadius="16" 
                 Margin="24" 
                 Padding="40,32" 
-                BorderBrush="#E5E7EB" 
+                BorderBrush="#E3DDD7" 
                 BorderThickness="1"
                 MaxWidth="520"
                 HorizontalAlignment="Center" 
@@ -95,12 +95,12 @@
                     <TextBlock Text="Select Mode" 
                                FontSize="28" 
                                FontWeight="Bold" 
-                               Foreground="#111827" 
+                               Foreground="#1A120B" 
                                TextAlignment="Center"/>
 
                     <TextBlock Text="Choose what you want to guess from the audio clip!" 
                                FontSize="13" 
-                               Foreground="#6B7280" 
+                               Foreground="#716051" 
                                TextAlignment="Center" 
                                Margin="0,6,0,0"/>
                 </StackPanel>

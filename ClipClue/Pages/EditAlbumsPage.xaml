@@ -12,7 +12,7 @@
     <Page.Resources>
         <!-- Primary Accent Button -->
         <Style x:Key="PrimaryButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="#4F46E5"/>
+            <Setter Property="Background" Value="#cd6e00"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontSize" Value="13"/>
@@ -27,10 +27,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#4338CA"/>
+                                <Setter TargetName="border" Property="Background" Value="#b56200"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#3730A3"/>
+                                <Setter TargetName="border" Property="Background" Value="#9e5500"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -40,9 +40,9 @@
 
         <!-- Secondary / Outline Button -->
         <Style x:Key="OutlineButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="White"/>
-            <Setter Property="Foreground" Value="#374151"/>
-            <Setter Property="BorderBrush" Value="#E5E7EB"/>
+            <Setter Property="Background" Value="#ffffff"/>
+            <Setter Property="Foreground" Value="#716051"/>
+            <Setter Property="BorderBrush" Value="#E3DDD7"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="FontWeight" Value="Medium"/>
             <Setter Property="FontSize" Value="13"/>
@@ -56,8 +56,8 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#F9FAFB"/>
-                                <Setter TargetName="border" Property="BorderBrush" Value="#D1D5DB"/>
+                                <Setter TargetName="border" Property="Background" Value="#FDFCFB"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#d6cfc7"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -65,7 +65,7 @@
             </Setter>
         </Style>
 
-        <!-- Danger Button Style (Redesigned for high visibility) -->
+        <!-- Danger Button Style -->
         <Style x:Key="DangerButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="#DC2626"/>
             <Setter Property="Foreground" Value="White"/>
@@ -94,14 +94,14 @@
         </Style>
     </Page.Resources>
 
-    <Grid Background="#F8FAFC">
+    <Grid Background="#FDFCFB">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
         <!-- HEADER BAR -->
-        <Border Grid.Row="0" Background="White" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="24,16">
+        <Border Grid.Row="0" Background="#ffffff" BorderBrush="#E3DDD7" BorderThickness="0,0,0,1" Padding="24,16">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -112,12 +112,12 @@
 
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="Edit Albums" FontSize="20" FontWeight="Bold" Foreground="#0F172A"/>
-                        <Border Background="#EEF2FF" CornerRadius="10" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
-                            <TextBlock x:Name="AlbumCountText" Text="0 Albums" FontSize="11" FontWeight="SemiBold" Foreground="#4F46E5"/>
+                        <TextBlock Text="Edit Albums" FontSize="20" FontWeight="Bold" Foreground="#1A120B"/>
+                        <Border Background="#F1EDE9" CornerRadius="10" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="AlbumCountText" Text="0 Albums" FontSize="11" FontWeight="SemiBold" Foreground="#cd6e00"/>
                         </Border>
                     </StackPanel>
-                    <TextBlock Text="Manage album title, tracks, and cover image." FontSize="12" Foreground="#64748B" Margin="0,2,0,0"/>
+                    <TextBlock Text="Manage album title, tracks, and cover image." FontSize="12" Foreground="#716051" Margin="0,2,0,0"/>
                 </StackPanel>
             </Grid>
         </Border>
@@ -131,20 +131,20 @@
             </Grid.ColumnDefinitions>
 
             <!-- SIDEBAR: ALBUMS LIST -->
-            <Border Grid.Column="0" Background="White" CornerRadius="12" BorderBrush="#E2E8F0" BorderThickness="1">
+            <Border Grid.Column="0" Background="#ffffff" CornerRadius="12" BorderBrush="#E3DDD7" BorderThickness="1">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <Border Grid.Row="0" Padding="16,10" BorderBrush="#F1F5F9" BorderThickness="0,0,0,1">
+                    <Border Grid.Row="0" Padding="16,10" BorderBrush="#F1EDE9" BorderThickness="0,0,0,1">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="CURRENT ALBUMS" FontSize="11" FontWeight="Bold" Foreground="#94A3B8" VerticalAlignment="Center"/>
+                            <TextBlock Grid.Column="0" Text="CURRENT ALBUMS" FontSize="11" FontWeight="Bold" Foreground="#716051" VerticalAlignment="Center"/>
                             <Button Grid.Column="1" Content="+ New" Click="AddAlbumButton_Click" Style="{StaticResource PrimaryButtonStyle}" FontSize="11" Padding="10,5" VerticalAlignment="Center"/>
                         </Grid>
                     </Border>
@@ -175,14 +175,14 @@
                                             </Border>
                                             <ControlTemplate.Triggers>
                                                 <Trigger Property="IsSelected" Value="True">
-                                                    <Setter TargetName="Bd" Property="Background" Value="#EEF2FF"/>
+                                                    <Setter TargetName="Bd" Property="Background" Value="#F1EDE9"/>
                                                 </Trigger>
                                                 <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter TargetName="Bd" Property="Background" Value="#F8FAFC"/>
+                                                    <Setter TargetName="Bd" Property="Background" Value="#FDFCFB"/>
                                                 </Trigger>
                                                 <DataTrigger Binding="{Binding IsDragOver}" Value="True">
-                                                    <Setter TargetName="Bd" Property="Background" Value="#E0E7FF"/>
-                                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#6366F1"/>
+                                                    <Setter TargetName="Bd" Property="Background" Value="#E3DDD7"/>
+                                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#cd6e00"/>
                                                 </DataTrigger>
                                             </ControlTemplate.Triggers>
                                         </ControlTemplate>
@@ -199,7 +199,7 @@
                                     </Grid.ColumnDefinitions>
 
                                     <!-- Album Cover Preview -->
-                                    <Border Grid.Column="0" CornerRadius="6" Background="#F1F5F9" ClipToBounds="True">
+                                    <Border Grid.Column="0" CornerRadius="6" Background="#F1EDE9" ClipToBounds="True">
                                         <Grid>
                                             <Image Source="{Binding CoverImageSource}" Stretch="UniformToFill"/>
                                             <TextBlock Text="🎵" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -219,8 +219,8 @@
 
                                     <!-- Album Info -->
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="10,0,0,0">
-                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13" Foreground="#1E293B" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Text="{Binding Tracks.Count, StringFormat='{}{0} Tracks'}" FontSize="11" Foreground="#64748B" Margin="0,2,0,0"/>
+                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13" Foreground="#1A120B" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding Tracks.Count, StringFormat='{}{0} Tracks'}" FontSize="11" Foreground="#716051" Margin="0,2,0,0"/>
                                     </StackPanel>
                                 </Grid>
                             </DataTemplate>
@@ -230,7 +230,7 @@
             </Border>
 
             <!-- RIGHT WORKSPACE PANEL -->
-            <Border Grid.Column="2" Background="White" CornerRadius="12" BorderBrush="#E2E8F0" BorderThickness="1" Padding="24">
+            <Border Grid.Column="2" Background="#ffffff" CornerRadius="12" BorderBrush="#E3DDD7" BorderThickness="1" Padding="24">
                 <Grid DataContext="{Binding ElementName=AlbumsListBox, Path=SelectedItem}">
                     <Grid.Style>
                         <Style TargetType="Grid">
@@ -249,7 +249,7 @@
                     </Grid.RowDefinitions>
 
                     <!-- ALBUM HEADER / DETAILS EDITING -->
-                    <Border Grid.Row="0" BorderBrush="#F1F5F9" BorderThickness="0,0,0,1" Padding="0,0,0,20" Margin="0,0,0,20">
+                    <Border Grid.Row="0" BorderBrush="#F1EDE9" BorderThickness="0,0,0,1" Padding="0,0,0,20" Margin="0,0,0,20">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="96"/>
@@ -259,7 +259,7 @@
 
                             <!-- Cover Image Selector -->
                             <Border Grid.Column="0" Width="96" Height="96"
-                                    Background="#F1F5F9" BorderBrush="#CBD5E1" BorderThickness="1"
+                                    Background="#F1EDE9" BorderBrush="#d6cfc7" BorderThickness="1"
                                     Cursor="Hand" ToolTip="Click to change album cover image" 
                                     MouseLeftButtonDown="ChangeAlbumCover_Click" ClipToBounds="True">
                                 <Grid>
@@ -272,13 +272,13 @@
 
                             <!-- Title Input -->
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="20,0,0,0">
-                                <TextBlock Text="ALBUM TITLE" FontSize="10" FontWeight="Bold" Foreground="#94A3B8" Margin="0,0,0,4"/>
+                                <TextBlock Text="ALBUM TITLE" FontSize="10" FontWeight="Bold" Foreground="#716051" Margin="0,0,0,4"/>
                                 <TextBox Text="{Binding Title, UpdateSourceTrigger=PropertyChanged}" 
-                                         FontSize="18" FontWeight="Bold" Foreground="#0F172A" 
-                                         Padding="10,8" Background="#F8FAFC" 
-                                         BorderBrush="#E2E8F0" BorderThickness="1"
+                                         FontSize="18" FontWeight="Bold" Foreground="#1A120B" 
+                                         Padding="10,8" Background="#FDFCFB" 
+                                         BorderBrush="#E3DDD7" BorderThickness="1"
                                          LostFocus="AlbumTitle_LostFocus"/>
-                                <TextBlock Text="Note: Changes auto-save." FontSize="11" Foreground="#94A3B8" Margin="0,4,0,0"/>
+                                <TextBlock Text="Note: Changes auto-save." FontSize="11" Foreground="#716051" Margin="0,4,0,0"/>
                             </StackPanel>
 
                             <!-- Actions -->
@@ -297,8 +297,8 @@
                         </Grid.RowDefinitions>
 
                         <Grid Grid.Row="0" Margin="0,0,0,12">
-                            <TextBlock Text="Album Tracks" FontSize="14" FontWeight="Bold" Foreground="#1E293B"/>
-                            <TextBlock Text="Tick checkboxes to multi-select and drag tracks between albums" FontSize="12" Foreground="#64748B" HorizontalAlignment="Right"/>
+                            <TextBlock Text="Album Tracks" FontSize="14" FontWeight="Bold" Foreground="#1A120B"/>
+                            <TextBlock Text="Tick checkboxes to multi-select and drag tracks between albums" FontSize="12" Foreground="#716051" HorizontalAlignment="Right"/>
                         </Grid>
 
                         <!-- Tracks Droppable List Box -->
@@ -313,7 +313,7 @@
                                  DragLeave="TrackListBox_DragLeave"
                                  DragOver="TrackListBox_DragOver"
                                  Drop="TrackListBox_Drop"
-                                 Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1"
+                                 Background="#FDFCFB" BorderBrush="#E3DDD7" BorderThickness="1"
                                  ScrollViewer.VerticalScrollBarVisibility="Auto"
                                  Padding="8">
                             <ListBox.ItemContainerStyle>
@@ -323,16 +323,16 @@
                                     <Setter Property="Template">
                                         <Setter.Value>
                                             <ControlTemplate TargetType="ListBoxItem">
-                                                <Border x:Name="ItemBorder" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="0,0,12,0">
+                                                <Border x:Name="ItemBorder" Background="#ffffff" BorderBrush="#E3DDD7" BorderThickness="1" CornerRadius="6" Padding="0,0,12,0">
                                                     <ContentPresenter/>
                                                 </Border>
                                                 <ControlTemplate.Triggers>
                                                     <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter TargetName="ItemBorder" Property="BorderBrush" Value="#4F46E5"/>
+                                                        <Setter TargetName="ItemBorder" Property="BorderBrush" Value="#cd6e00"/>
                                                     </Trigger>
                                                     <Trigger Property="IsSelected" Value="True">
-                                                        <Setter TargetName="ItemBorder" Property="Background" Value="#EEF2FF"/>
-                                                        <Setter TargetName="ItemBorder" Property="BorderBrush" Value="#6366F1"/>
+                                                        <Setter TargetName="ItemBorder" Property="Background" Value="#F1EDE9"/>
+                                                        <Setter TargetName="ItemBorder" Property="BorderBrush" Value="#cd6e00"/>
                                                     </Trigger>
                                                 </ControlTemplate.Triggers>
                                             </ControlTemplate>
@@ -360,7 +360,7 @@
                                             </CheckBox>
                                         </Border>
 
-                                        <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="13" Foreground="#334155" FontWeight="Medium" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="13" Foreground="#1A120B" FontWeight="Medium" VerticalAlignment="Center" Margin="4,0,0,0"/>
                                     </Grid>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
@@ -368,7 +368,7 @@
 
                         <!-- Empty State visual inside album -->
                         <TextBlock Grid.Row="1" Text="No tracks in this album yet." 
-                                   FontSize="13" Foreground="#94A3B8" 
+                                   FontSize="13" Foreground="#716051" 
                                    HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock">
@@ -385,7 +385,7 @@
                         <!-- Footer Track Info -->
                         <Border Grid.Row="2" Margin="0,12,0,0">
                             <TextBlock Text="{Binding Tracks.Count, StringFormat='Total Tracks: {0}'}" 
-                                       FontSize="12" Foreground="#64748B" FontWeight="Medium" HorizontalAlignment="Right"/>
+                                       FontSize="12" Foreground="#716051" FontWeight="Medium" HorizontalAlignment="Right"/>
                         </Border>
                     </Grid>
                 </Grid>
