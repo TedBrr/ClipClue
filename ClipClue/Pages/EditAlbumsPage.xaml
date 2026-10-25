@@ -258,14 +258,14 @@
                             </Grid.ColumnDefinitions>
 
                             <!-- Cover Image Selector -->
-                            <Border Grid.Column="0" Width="96" Height="96" CornerRadius="10" 
+                            <Border Grid.Column="0" Width="96" Height="96"
                                     Background="#F1F5F9" BorderBrush="#CBD5E1" BorderThickness="1"
                                     Cursor="Hand" ToolTip="Click to change album cover image" 
                                     MouseLeftButtonDown="ChangeAlbumCover_Click" ClipToBounds="True">
                                 <Grid>
                                     <Image Source="{Binding CoverImageSource}" Stretch="UniformToFill"/>
                                     <Border Background="#80000000" VerticalAlignment="Bottom" Padding="4">
-                                        <TextBlock Text="📷 Change" Foreground="White" FontSize="10" HorizontalAlignment="Center" FontWeight="Medium"/>
+                                        <TextBlock Text="✏️ Change" Foreground="White" FontSize="10" HorizontalAlignment="Center" FontWeight="Medium"/>
                                     </Border>
                                 </Grid>
                             </Border>
@@ -282,8 +282,8 @@
                             </StackPanel>
 
                             <!-- Actions -->
-                            <Button Grid.Column="2" Content="🗑️ Delete Album" Click="DeleteAlbum_Click" 
-                                    Style="{StaticResource DangerButtonStyle}" VerticalAlignment="Top"
+                            <Button Grid.Column="2" Content="🗑️ Delete Album" Click="DeleteAlbum_Click" Margin="16,0,0,0"
+                                    Style="{StaticResource DangerButtonStyle}" VerticalAlignment="Center"
                                     ToolTip="Delete this album and its contents"/>
                         </Grid>
                     </Border>
