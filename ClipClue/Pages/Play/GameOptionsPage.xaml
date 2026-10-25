@@ -6,7 +6,9 @@
       xmlns:local="clr-namespace:ClipClue.Pages.Play"
       mc:Ignorable="d" 
       d:DesignHeight="600" d:DesignWidth="800"
-      Title="GameOptionsPage">
+      Title="GameOptionsPage"
+      Loaded="Page_Loaded"
+      Unloaded="Page_Unloaded">
 
     <Page.Resources>
         <!-- Primary Action Button Style -->
@@ -33,6 +35,10 @@
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter Property="Background" Value="#1E40AF"/>
                             </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Background" Value="#9CA3AF"/>
+                                <Setter Property="Cursor" Value="No"/>
+                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -58,6 +64,12 @@
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter Property="Background" Value="#F3F4F6"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Background" Value="#F9FAFB"/>
+                                <Setter Property="Foreground" Value="#9CA3AF"/>
+                                <Setter Property="BorderBrush" Value="#E5E7EB"/>
+                                <Setter Property="Cursor" Value="No"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -271,12 +283,58 @@
                 <StackPanel>
                     <!-- Number of Rounds -->
                     <TextBlock Text="Number of Rounds" FontSize="13" FontWeight="SemiBold" Foreground="#374151" Margin="0,0,0,6"/>
-                    <ComboBox x:Name="RoundsComboBox" Height="40" FontSize="14" Padding="8,4" Margin="0,0,0,16">
-                        <ComboBoxItem Content="5" IsSelected="True"/>
-                        <ComboBoxItem Content="10"/>
-                        <ComboBoxItem Content="15"/>
-                        <ComboBoxItem Content="20"/>
-                    </ComboBox>
+                    <Grid Margin="0,0,0,4">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" 
+                                Background="White" 
+                                BorderBrush="#D1D5DB" 
+                                BorderThickness="1" 
+                                CornerRadius="8" 
+                                Height="40" 
+                                Padding="8,0" 
+                                SnapsToDevicePixels="True">
+                            <TextBox x:Name="RoundsTextBox" 
+                                     BorderThickness="0" 
+                                     Background="Transparent" 
+                                     VerticalContentAlignment="Center" 
+                                     FontSize="14"
+                                     PreviewTextInput="RoundsTextBox_PreviewTextInput"
+                                     TextChanged="RoundsTextBox_TextChanged"/>
+                        </Border>
+
+                        <!-- Yellow Warning Button -->
+                        <Button Grid.Column="1" 
+                                x:Name="WarningButton" 
+                                Content="⚠️" 
+                                Width="40" Height="40" 
+                                Margin="8,0,0,0"
+                                Cursor= "Help"
+                                Visibility="Collapsed">
+                            <Button.ToolTip>
+                                <ToolTip x:Name="WarningToolTip" Content="Invalid input."/>
+                            </Button.ToolTip>
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="#FEF3C7" 
+                                            BorderBrush="#F59E0B" 
+                                            BorderThickness="1" 
+                                            CornerRadius="8">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#FDE68A"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </Grid>
+                    <TextBlock x:Name="RoundsRangeTextBlock" Text="Allowed: 1 - 5 rounds" FontSize="11" Foreground="#6B7280" Margin="0,0,0,16" TextWrapping="Wrap"/>
 
                     <!-- Audio Clip Starting Point -->
                     <TextBlock Text="Clip Starting Point" FontSize="13" FontWeight="SemiBold" Foreground="#374151" Margin="0,0,0,6"/>
@@ -316,11 +374,13 @@
                     </Grid>
 
                     <!-- Start Game Button -->
-                    <Button Content="▶️ Start Game" 
+                    <Button x:Name="StartGameButton"
+                            Content="▶️ Start Game" 
                             Click="StartGame_Click" 
                             Height="48"
                             Style="{StaticResource PrimaryButtonStyle}"
-                            Margin="0,0,0,12"/>
+                            Margin="0,0,0,12"
+                            IsEnabled="False"/>
 
                     <!-- Back Button -->
                     <Button Content="← Back" 

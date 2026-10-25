@@ -1,5 +1,9 @@
-﻿using System.Windows;
+﻿using System;
+using System.Linq;
+using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Navigation;
 
 namespace ClipClue.Pages.Play {
@@ -12,11 +16,55 @@ namespace ClipClue.Pages.Play {
 
     public partial class GameOptionsPage : Page {
         private readonly bool _isTitleMode;
+        private AppDbContext _context = new();
+        private int _maxRounds = 5;
+        private string _warningMessage = "Please enter a valid number of rounds.";
 
         public GameOptionsPage(bool isTitleMode) {
             InitializeComponent();
             _isTitleMode = isTitleMode;
             SubtitleTextBlock.Text = "Selected Mode: " + (isTitleMode ? "Title" : "Album");
+        }
+
+        private void Page_Loaded(object sender, RoutedEventArgs e) {
+            if (_context == null) {
+                _context = new AppDbContext();
+            }
+            try {
+                _context.Database.EnsureCreated();
+                _maxRounds = Math.Max(1, _context.Songs.Count());
+            } catch {
+                _maxRounds = 1;
+            }
+
+            RoundsTextBox.Text = Math.Min(5, _maxRounds).ToString();
+            ValidateRoundsInput();
+        }
+
+        private void RoundsTextBox_PreviewTextInput(object sender, TextCompositionEventArgs e) {
+            // Only allow typing numbers
+            e.Handled = !e.Text.All(char.IsDigit);
+        }
+
+        private void RoundsTextBox_TextChanged(object sender, TextChangedEventArgs e) {
+            ValidateRoundsInput();
+        }
+
+        private void ValidateRoundsInput() {
+            if (StartGameButton == null || WarningButton == null || RoundsRangeTextBlock == null) return;
+
+            if (int.TryParse(RoundsTextBox.Text, out int rounds) && rounds >= 1 && rounds <= _maxRounds) {
+                StartGameButton.IsEnabled = true;
+                WarningButton.Visibility = Visibility.Collapsed;
+                RoundsRangeTextBlock.Text = $"Allowed: 1 - {_maxRounds} rounds";
+                RoundsRangeTextBlock.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#6B7280"));
+            } else {
+                StartGameButton.IsEnabled = false;
+                WarningButton.Visibility = Visibility.Visible;
+                _warningMessage = $"Invalid input. Please enter a number between 1 and {_maxRounds} as there are {_maxRounds} songs in the database.";
+                RoundsRangeTextBlock.Text = _warningMessage;
+                RoundsRangeTextBlock.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#DC2626"));
+            }
         }
 
         private void ClipLengthSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e) {
@@ -26,7 +74,9 @@ namespace ClipClue.Pages.Play {
         }
 
         private void StartGame_Click(object sender, RoutedEventArgs e) {
-            int rounds = int.Parse(((ComboBoxItem)RoundsComboBox.SelectedItem).Content.ToString());
+            if (!int.TryParse(RoundsTextBox.Text, out int rounds) || rounds < 1 || rounds > _maxRounds) {
+                return;
+            }
 
             // Determine selected clip starting point using the enum
             ClipStartingPoint clipPoint = ClipStartingPoint.Random;
@@ -43,6 +93,13 @@ namespace ClipClue.Pages.Play {
 
         private void Back_Click(object sender, RoutedEventArgs e) {
             NavigationService.GoBack();
+        }
+
+        private void Page_Unloaded(object sender, RoutedEventArgs e) {
+            try {
+                _context?.Dispose();
+            } catch { }
+            _context = null!;
         }
     }
 }
