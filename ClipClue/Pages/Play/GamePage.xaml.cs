@@ -384,7 +384,7 @@ namespace ClipClue.Pages.Play {
             } else {
                 ResultBadge.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FEE2E2"));
                 ResultBadge.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EF4444"));
-                ResultText.Text = $"✗ Incorrect (Answer: {correctAnswer})";
+                ResultText.Text = $"✗ Incorrect!";
                 ResultText.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#B91C1C"));
             }
 

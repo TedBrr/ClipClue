@@ -230,7 +230,7 @@
 
         <!-- ANSWER REVEAL POPUP OVERLAY -->
         <Border x:Name="RevealOverlay" Grid.RowSpan="2" Background="#900F172A" Visibility="Collapsed">
-            <Border Background="White" CornerRadius="20" Padding="40,32" MaxWidth="460" 
+            <Border Background="White" CornerRadius="20" Padding="40,32" Width="460" 
                     HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Border.Effect>
                     <DropShadowEffect Color="#0F172A" Direction="270" ShadowDepth="8" BlurRadius="24" Opacity="0.2"/>
