@@ -1,13 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
+﻿using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
 using System.Windows.Threading;
 using Microsoft.EntityFrameworkCore;
 using NAudio.Wave;
@@ -18,6 +14,7 @@ namespace ClipClue.Pages.Play {
         private readonly int _totalRounds;
         private readonly ClipStartingPoint _clipPoint;
         private readonly double _clipLengthSeconds;
+        private TimeSpan? _currentStartTime;
 
         private AppDbContext _context = new();
         private List<Track> _allTracks = new();
@@ -98,6 +95,7 @@ namespace ClipClue.Pages.Play {
 
             _currentRound++;
             _hasGuessedThisRound = false;
+            _currentStartTime = null;
             StopPlayback();
 
             // Pick a random unplayed track
@@ -177,7 +175,12 @@ namespace ClipClue.Pages.Play {
                 _mp3Reader = new Mp3FileReader(_audioStream);
 
                 TimeSpan totalDuration = _mp3Reader.TotalTime;
-                TimeSpan startTime = CalculateStartTime(totalDuration);
+
+                // Cache the start time on the first play of the round so replays use the exact same timestamp
+                if (_currentStartTime == null) {
+                    _currentStartTime = CalculateStartTime(totalDuration);
+                }
+                TimeSpan startTime = _currentStartTime.Value;
 
                 // Ensure we don't go past the end
                 TimeSpan maxStart = totalDuration - TimeSpan.FromSeconds(_clipLengthSeconds);
