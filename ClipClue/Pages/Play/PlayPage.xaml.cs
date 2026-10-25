@@ -9,11 +9,11 @@ namespace ClipClue.Pages.Play {
         }
 
         private void GuessSong_Click(object sender, RoutedEventArgs e) {
-            // TODO: Navigate to guess the song mode
+            NavigationService.Navigate(new GameOptionsPage(true));
         }
 
         private void GuessAlbum_Click(object sender, RoutedEventArgs e) {
-            // TODO: Navigate to guess the album game mode
+            NavigationService.Navigate(new GameOptionsPage(false));
         }
 
         private void Back_Click(object sender, RoutedEventArgs e) => NavigationService.GoBack();

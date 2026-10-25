@@ -97,16 +97,16 @@
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,28">
                     <Button Click="GuessSong_Click" 
                             Style="{StaticResource PrimaryButtonStyle}" 
-                            Width="180" Height="180">
+                            Width="160" Height="160">
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                             <TextBlock Text="🎵" FontSize="32" TextAlignment="Center" Margin="0,0,0,8"/>
-                            <TextBlock Text="Guess the Song Title" TextWrapping="Wrap" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
+                            <TextBlock Text="Guess the Title" TextWrapping="Wrap" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
                         </StackPanel>
                     </Button>
 
                     <Button Click="GuessAlbum_Click" 
                             Style="{StaticResource OutlineButtonStyle}" 
-                            Width="180" Height="180" 
+                            Width="160" Height="160" 
                             Margin="16,0,0,0">
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
                             <TextBlock Text="💿" FontSize="32" TextAlignment="Center" Margin="0,0,0,8"/>

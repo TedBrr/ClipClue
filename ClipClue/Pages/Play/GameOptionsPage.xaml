@@ -1,0 +1,154 @@
+﻿<Page x:Class="ClipClue.Pages.Play.GameOptionsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:ClipClue.Pages.Play"
+      mc:Ignorable="d" 
+      d:DesignHeight="600" d:DesignWidth="800"
+      Title="GameOptionsPage">
+
+    <Page.Resources>
+        <!-- Primary Action Button Style -->
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#2563EB"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="8" 
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#1D4ED8"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#1E40AF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Secondary Outline Button Style -->
+        <Style x:Key="OutlineButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#374151"/>
+            <Setter Property="BorderBrush" Value="#D1D5DB"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8" 
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#F3F4F6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
+
+    <Grid Background="#F3F4F6">
+        <!-- Outer Card Container -->
+        <Border Background="White" 
+                CornerRadius="16" 
+                Margin="24" 
+                Padding="40,32" 
+                BorderBrush="#E5E7EB" 
+                BorderThickness="1"
+                MaxWidth="480"
+                HorizontalAlignment="Center" 
+                VerticalAlignment="Center">
+
+            <StackPanel Width="360">
+                <!-- Header -->
+                <StackPanel HorizontalAlignment="Center" Margin="0,0,0,24">
+                    <TextBlock Text="Game Options"
+                               FontSize="26" 
+                               FontWeight="Bold" 
+                               Foreground="#111827" 
+                               TextAlignment="Center"/>
+
+                    <TextBlock x:Name="SubtitleTextBlock" Text="Selected Mode: Album"
+                               FontSize="13" 
+                               Foreground="#6B7280" 
+                               TextAlignment="Center" 
+                               Margin="0,4,0,0"/>
+                </StackPanel>
+
+                <!-- Options Form -->
+                <StackPanel>
+                    <!-- Number of Rounds -->
+                    <TextBlock Text="Number of Rounds" FontSize="13" FontWeight="SemiBold" Foreground="#374151" Margin="0,0,0,6"/>
+                    <ComboBox x:Name="RoundsComboBox" Height="40" FontSize="14" Padding="8,4" Margin="0,0,0,16">
+                        <ComboBoxItem Content="5" IsSelected="True"/>
+                        <ComboBoxItem Content="10"/>
+                        <ComboBoxItem Content="15"/>
+                        <ComboBoxItem Content="20"/>
+                    </ComboBox>
+
+                    <!-- Audio Clip Point -->
+                    <TextBlock Text="Clip Starting Point" FontSize="13" FontWeight="SemiBold" Foreground="#374151" Margin="0,0,0,6"/>
+                    <ComboBox x:Name="ClipPointComboBox" Height="40" FontSize="14" Padding="8,4" Margin="0,0,0,16">
+                        <ComboBoxItem Content="Beginning"/>
+                        <ComboBoxItem Content="Middle"/>
+                        <ComboBoxItem Content="End"/>
+                        <ComboBoxItem Content="Random" IsSelected="True"/>
+                    </ComboBox>
+
+                    <!-- Clip Length Slider -->
+                    <Grid Margin="0,0,0,24">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Clip Length" FontSize="13" FontWeight="SemiBold" Foreground="#374151"/>
+                        <TextBlock Grid.Row="0" Grid.Column="1" x:Name="ClipLengthValueText" Text="3.0s" FontSize="13" FontWeight="SemiBold" Foreground="#2563EB"/>
+
+                        <Slider Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" 
+                                x:Name="ClipLengthSlider" 
+                                Minimum="0.5" Maximum="5.0" Value="3.0" TickFrequency="0.5" IsSnapToTickEnabled="True"
+                                ValueChanged="ClipLengthSlider_ValueChanged"
+                                Margin="0,8,0,0"/>
+                    </Grid>
+
+                    <!-- Start Game Button -->
+                    <Button Content="▶️ Start Game" 
+                            Click="StartGame_Click" 
+                            Height="48"
+                            Style="{StaticResource PrimaryButtonStyle}"
+                            Margin="0,0,0,12"/>
+
+                    <!-- Back Button -->
+                    <Button Content="← Back" 
+                            Click="Back_Click" 
+                            Height="44"
+                            Style="{StaticResource OutlineButtonStyle}"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Page>
