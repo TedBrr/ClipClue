@@ -101,7 +101,7 @@ namespace ClipClue.Pages {
 
         private void AddSongButton_Click(object sender, RoutedEventArgs e) {
             Microsoft.Win32.OpenFileDialog dlg = new() {
-                Filter = "MP3 Files (*.mp3)|*.mp3|All Files (*.*)|*.*",
+                Filter = "MP3 Files (*.mp3)|*.mp3",
                 Multiselect = true
             };
 
@@ -116,7 +116,7 @@ namespace ClipClue.Pages {
                         ? Path.GetFileNameWithoutExtension(filePath)
                         : metaTitle;
 
-                    // Ensure unique primary key (Song Title)
+                    // Ensure unique song title
                     string uniqueTitle = songTitle;
                     int counter = 1;
                     while (_context.Songs.Local.Any(s => s.Title.Equals(uniqueTitle, StringComparison.OrdinalIgnoreCase)) ||
@@ -132,16 +132,28 @@ namespace ClipClue.Pages {
                     var existingAlbum = _context.Albums.Local.FirstOrDefault(a => a.Title.Equals(albumNameToUse, StringComparison.OrdinalIgnoreCase))
                                       ?? _context.Albums.FirstOrDefault(a => a.Title.ToLower() == lowerAlbum);
 
+                    Album albumToUse;
                     if (existingAlbum != null) {
-                        albumId = existingAlbum.Id;
+                        albumToUse = existingAlbum;
+                        albumId = albumToUse.Id;
+
+                        // If the album doesn't have a cover image yet, but this song contains one, save it using Album ID
+                        if (string.IsNullOrEmpty(albumToUse.CoverImagePath) && metaCover != null && metaCover.Length > 0) {
+                            SaveAlbumCover(_context, albumToUse, metaCover);
+                        }
                     } else {
                         var newAlbum = new Album {
-                            Title = albumNameToUse,
-                            CoverImage = metaCover
+                            Title = albumNameToUse
                         };
                         _context.Albums.Add(newAlbum);
-                        _context.SaveChanges();
-                        albumId = newAlbum.Id;
+                        _context.SaveChanges(); // Generates Album Id
+
+                        albumToUse = newAlbum;
+                        albumId = albumToUse.Id;
+
+                        if (metaCover != null && metaCover.Length > 0) {
+                            SaveAlbumCover(_context, albumToUse, metaCover);
+                        }
                     }
 
                     // Encrypt the raw bytes before database insertion
@@ -158,6 +170,34 @@ namespace ClipClue.Pages {
                 _songsViewSource?.View.Refresh();
                 UpdateSongCount();
             }
+        }
+
+        private static void SaveAlbumCover(AppDbContext context, Album album, byte[]? coverBytes, string? sourceFilePath = null) {
+            string coversDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "AlbumCovers");
+            Directory.CreateDirectory(coversDir);
+
+            // Delete any existing cover files for this album ID to overwrite/cleanup old images
+            foreach (var existingFile in Directory.GetFiles(coversDir, $"{album.Id}.*")) {
+                try { File.Delete(existingFile); } catch { }
+            }
+
+            string extension = ".jpg";
+            if (!string.IsNullOrEmpty(sourceFilePath)) {
+                extension = Path.GetExtension(sourceFilePath);
+                if (string.IsNullOrEmpty(extension)) extension = ".jpg";
+            }
+
+            string fileName = $"{album.Id}{extension}";
+            string fullPath = Path.Combine(coversDir, fileName);
+
+            if (coverBytes != null && coverBytes.Length > 0) {
+                File.WriteAllBytes(fullPath, coverBytes);
+            } else if (!string.IsNullOrEmpty(sourceFilePath)) {
+                File.Copy(sourceFilePath, fullPath, true);
+            }
+
+            album.CoverImagePath = fullPath;
+            context.SaveChanges();
         }
 
         private void ChangeSourceSong_Click(object sender, RoutedEventArgs e) {

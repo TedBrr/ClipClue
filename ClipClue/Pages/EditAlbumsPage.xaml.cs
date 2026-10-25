@@ -97,19 +97,46 @@ namespace ClipClue.Pages {
         private void ChangeAlbumCover_Click(object sender, MouseButtonEventArgs e) {
             if (sender is FrameworkElement fe && fe.DataContext is AlbumViewModel avm) {
                 Microsoft.Win32.OpenFileDialog dlg = new() {
-                    Filter = "Image Files (*.jpg;*.jpeg;*.png;*.bmp)|*.jpg;*.jpeg;*.png;*.bmp|All Files (*.*)|*.*"
+                    Filter = "Image Files (*.jpg;*.jpeg;*.png;*.bmp)|*.jpg;*.jpeg;*.png;*.bmp"
                 };
 
                 if (dlg.ShowDialog() == true) {
                     try {
-                        byte[] imageBytes = File.ReadAllBytes(dlg.FileName);
-                        avm.CoverImage = imageBytes;
+                        SaveAlbumCover(_context, avm.AlbumEntity, null, dlg.FileName);
+                        avm.CoverImagePath = avm.AlbumEntity.CoverImagePath;
                         AutoSave();
                     } catch (Exception ex) {
-                        MessageBox.Show($"Error loading image: {ex.Message}", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Error);
+                        MessageBox.Show($"Error saving image: {ex.Message}", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Error);
                     }
                 }
             }
+        }
+
+        private static void SaveAlbumCover(AppDbContext context, Album album, byte[]? coverBytes, string? sourceFilePath = null) {
+            string coversDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "AlbumCovers");
+            Directory.CreateDirectory(coversDir);
+
+            foreach (var existingFile in Directory.GetFiles(coversDir, $"{album.Id}.*")) {
+                try { File.Delete(existingFile); } catch { }
+            }
+
+            string extension = ".jpg";
+            if (!string.IsNullOrEmpty(sourceFilePath)) {
+                extension = Path.GetExtension(sourceFilePath);
+                if (string.IsNullOrEmpty(extension)) extension = ".jpg";
+            }
+
+            string fileName = $"{album.Id}{extension}";
+            string fullPath = Path.Combine(coversDir, fileName);
+
+            if (coverBytes != null && coverBytes.Length > 0) {
+                File.WriteAllBytes(fullPath, coverBytes);
+            } else if (!string.IsNullOrEmpty(sourceFilePath)) {
+                File.Copy(sourceFilePath, fullPath, true);
+            }
+
+            album.CoverImagePath = fullPath;
+            context.SaveChanges();
         }
 
         private void SongListBox_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e) {
@@ -210,27 +237,29 @@ namespace ClipClue.Pages {
             }
         }
 
-        public byte[]? CoverImage {
-            get => _album.CoverImage;
+        public string? CoverImagePath {
+            get => _album.CoverImagePath;
             set {
-                if (_album.CoverImage != value) {
-                    _album.CoverImage = value;
-                    OnPropertyChanged(nameof(CoverImage));
-                    OnPropertyChanged(nameof(CoverImageSource));
-                }
+                // Allow triggering property changed even if path string is identical (useful when overwriting the same ID file)
+                _album.CoverImagePath = value;
+                OnPropertyChanged(nameof(CoverImagePath));
+                OnPropertyChanged(nameof(CoverImageSource));
             }
         }
 
         public ImageSource? CoverImageSource {
             get {
-                if (_album.CoverImage == null || _album.CoverImage.Length == 0) return null;
+                if (string.IsNullOrEmpty(_album.CoverImagePath) || !File.Exists(_album.CoverImagePath)) return null;
                 try {
-                    using var ms = new MemoryStream(_album.CoverImage);
                     var image = new BitmapImage();
                     image.BeginInit();
                     image.CacheOption = BitmapCacheOption.OnLoad;
-                    image.StreamSource = ms;
-                    image.EndInit();
+
+                    // Use a FileStream to load bytes into memory and release the lock immediately, bypassing URI caching
+                    using (var stream = new FileStream(_album.CoverImagePath, FileMode.Open, FileAccess.Read, FileShare.Read)) {
+                        image.StreamSource = stream;
+                        image.EndInit();
+                    }
                     image.Freeze();
                     return image;
                 } catch {
