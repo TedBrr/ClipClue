@@ -6,7 +6,9 @@
       xmlns:local="clr-namespace:ClipClue.Pages.Play"
       mc:Ignorable="d" 
       d:DesignHeight="500" d:DesignWidth="800"
-      Title="PlayPage">
+      Title="PlayPage"
+      Loaded="Page_Loaded"
+      Unloaded="Page_Unloaded">
 
     <Page.Resources>
         <Style x:Key="PrimaryButtonStyle" TargetType="Button">
@@ -31,6 +33,10 @@
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
                                 <Setter Property="Background" Value="#1E40AF"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Background" Value="#9CA3AF"/>
+                                <Setter Property="Cursor" Value="No"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -58,6 +64,12 @@
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter Property="Background" Value="#F3F4F6"/>
                             </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Background" Value="#F9FAFB"/>
+                                <Setter Property="Foreground" Value="#9CA3AF"/>
+                                <Setter Property="BorderBrush" Value="#E5E7EB"/>
+                                <Setter Property="Cursor" Value="No"/>
+                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -79,7 +91,7 @@
 
             <StackPanel Width="420">
                 <!-- Header -->
-                <StackPanel HorizontalAlignment="Center" Margin="0,0,0,28">
+                <StackPanel HorizontalAlignment="Center" Margin="0,0,0,24">
                     <TextBlock Text="Select Mode" 
                                FontSize="28" 
                                FontWeight="Bold" 
@@ -93,9 +105,26 @@
                                Margin="0,6,0,0"/>
                 </StackPanel>
 
+                <!-- On-Screen Warning Banner for if no songs case -->
+                <Border x:Name="NoSongsWarningBanner" 
+                        Background="#FEF2F2" 
+                        BorderBrush="#FECACA" 
+                        BorderThickness="1" 
+                        CornerRadius="8" 
+                        Padding="14,12" 
+                        Margin="0,0,0,24" 
+                        Visibility="Collapsed">
+                    <TextBlock Text="⚠️ No songs are currently in the database. Please add songs in the management menu before starting a game." 
+                               Foreground="#991B1B" 
+                               FontSize="13" 
+                               TextWrapping="Wrap" 
+                               TextAlignment="Center"/>
+                </Border>
+
                 <!-- Two Gamemode options -->
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,28">
-                    <Button Click="GuessSong_Click" 
+                    <Button x:Name="GuessSongButton"
+                            Click="GuessSong_Click" 
                             Style="{StaticResource PrimaryButtonStyle}" 
                             Width="160" Height="160">
                         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
@@ -104,7 +133,8 @@
                         </StackPanel>
                     </Button>
 
-                    <Button Click="GuessAlbum_Click" 
+                    <Button x:Name="GuessAlbumButton"
+                            Click="GuessAlbum_Click" 
                             Style="{StaticResource OutlineButtonStyle}" 
                             Width="160" Height="160" 
                             Margin="16,0,0,0">
