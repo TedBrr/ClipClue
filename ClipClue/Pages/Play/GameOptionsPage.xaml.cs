@@ -87,8 +87,9 @@ namespace ClipClue.Pages.Play {
 
             double clipLength = ClipLengthSlider.Value;
 
-            // TODO: Navigate to the active gameplay page passing your options (_gameMode, rounds, clipPoint, clipLength)
-            MessageBox.Show($"Starting {_isTitleMode}!\n• Rounds: {rounds}\n• Starting Point: {clipPoint}\n• Clip Length: {clipLength}s", "Game Started", MessageBoxButton.OK, MessageBoxImage.Information);
+            // Navigate to the active gameplay page
+            var gamePage = new GamePage(_isTitleMode, rounds, clipPoint, clipLength);
+            NavigationService?.Navigate(gamePage);
         }
 
         private void Back_Click(object sender, RoutedEventArgs e) {
