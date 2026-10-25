@@ -362,12 +362,12 @@
                         </Grid.ColumnDefinitions>
 
                         <TextBlock Grid.Row="0" Grid.Column="0" Text="Clip Length" FontSize="13" FontWeight="SemiBold" Foreground="#374151"/>
-                        <TextBlock Grid.Row="0" Grid.Column="1" x:Name="ClipLengthValueText" Text="3.0s" FontSize="13" FontWeight="SemiBold" Foreground="#2563EB"/>
+                        <TextBlock Grid.Row="0" Grid.Column="1" x:Name="ClipLengthValueText" Text="4.0s" FontSize="13" FontWeight="SemiBold" Foreground="#2563EB"/>
 
                         <Slider Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" 
                                 x:Name="ClipLengthSlider" 
                                 Style="{StaticResource ModernSliderStyle}"
-                                Minimum="0.5" Maximum="5.0" Value="3.0" TickFrequency="0.5" IsSnapToTickEnabled="True"
+                                Minimum="0.5" Maximum="5.0" Value="4.0" TickFrequency="0.5" IsSnapToTickEnabled="True"
                                 IsMoveToPointEnabled="True"
                                 ValueChanged="ClipLengthSlider_ValueChanged"
                                 Margin="0,8,0,0"/>
