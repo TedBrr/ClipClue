@@ -18,5 +18,9 @@ namespace ClipClue.Pages {
         private void EditAlbumsButton_Click(object sender, RoutedEventArgs e) {
             NavigationService.Navigate(new EditAlbumsPage());
         }
+
+        private void QuitButton_Click(object sender, RoutedEventArgs e) {
+            Application.Current.Shutdown();
+        }
     }
 }

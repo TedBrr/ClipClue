@@ -5,13 +5,122 @@
       xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
       xmlns:local="clr-namespace:ClipClue.Pages.Play"
       mc:Ignorable="d" 
-      d:DesignHeight="450" d:DesignWidth="800"
+      d:DesignHeight="500" d:DesignWidth="800"
       Title="PlayPage">
 
-    <Grid Background="White">
-        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-            <TextBlock Text="Guess the Song!" FontSize="28" FontWeight="Bold" Margin="0,0,0,20"/>
-            <Button Content="← Back to Menu" Click="Back_Click" Width="150" Height="35"/>
-        </StackPanel>
+    <Page.Resources>
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#2563EB"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="8" 
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#1D4ED8"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#1E40AF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Secondary Outline Button Style -->
+        <Style x:Key="OutlineButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="Foreground" Value="#374151"/>
+            <Setter Property="BorderBrush" Value="#D1D5DB"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8" 
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#F3F4F6"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
+
+    <Grid Background="#F3F4F6">
+        <!-- Outer Card Container -->
+        <Border Background="White" 
+                CornerRadius="16" 
+                Margin="24" 
+                Padding="40,32" 
+                BorderBrush="#E5E7EB" 
+                BorderThickness="1"
+                MaxWidth="520"
+                HorizontalAlignment="Center" 
+                VerticalAlignment="Center">
+
+            <StackPanel Width="420">
+                <!-- Header -->
+                <StackPanel HorizontalAlignment="Center" Margin="0,0,0,28">
+                    <TextBlock Text="Select Mode" 
+                               FontSize="28" 
+                               FontWeight="Bold" 
+                               Foreground="#111827" 
+                               TextAlignment="Center"/>
+
+                    <TextBlock Text="Choose what you want to guess from the audio clip!" 
+                               FontSize="13" 
+                               Foreground="#6B7280" 
+                               TextAlignment="Center" 
+                               Margin="0,6,0,0"/>
+                </StackPanel>
+
+                <!-- Two Gamemode options -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,28">
+                    <Button Click="GuessSong_Click" 
+                            Style="{StaticResource PrimaryButtonStyle}" 
+                            Width="180" Height="180">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock Text="🎵" FontSize="32" TextAlignment="Center" Margin="0,0,0,8"/>
+                            <TextBlock Text="Guess the Song Title" TextWrapping="Wrap" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Button>
+
+                    <Button Click="GuessAlbum_Click" 
+                            Style="{StaticResource OutlineButtonStyle}" 
+                            Width="180" Height="180" 
+                            Margin="16,0,0,0">
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <TextBlock Text="💿" FontSize="32" TextAlignment="Center" Margin="0,0,0,8"/>
+                            <TextBlock Text="Guess the Album" TextWrapping="Wrap" TextAlignment="Center" FontSize="14" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <!-- Back Button -->
+                <Button Content="← Back to Menu" 
+                        Click="Back_Click" 
+                        Height="44"
+                        Style="{StaticResource OutlineButtonStyle}"/>
+            </StackPanel>
+        </Border>
     </Grid>
 </Page>
