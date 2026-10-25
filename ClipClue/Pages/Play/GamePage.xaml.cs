@@ -123,7 +123,7 @@ namespace ClipClue.Pages.Play {
             SuggestionsListBox.ItemsSource = null;
             SubmitGuessButton.IsEnabled = false;
             FeedbackText.Text = string.Empty;
-            ClipStatusText.Text = "Ready – press Play";
+            ClipStatusText.Text = "Ready";
             ClipInfoText.Text = $"Clip length: {_clipLengthSeconds:0.#}s · Start: {_clipPoint}";
 
             RevealOverlay.Visibility = Visibility.Collapsed;
@@ -132,6 +132,9 @@ namespace ClipClue.Pages.Play {
             UpdateProgressUI();
             PlayClipButton.IsEnabled = true;
             PlayClipButton.Content = "▶️  Play Clip";
+
+            // Auto-play next song
+            PlayClip();
         }
 
         private void UpdateProgressUI() {
@@ -149,6 +152,10 @@ namespace ClipClue.Pages.Play {
         }
 
         private void PlayClipButton_Click(object sender, RoutedEventArgs e) {
+            PlayClip();
+        }
+
+        private void PlayClip() {
             if (_currentTrack == null || _isPlaying) return;
 
             try {
@@ -214,6 +221,7 @@ namespace ClipClue.Pages.Play {
 
         private void StopPlayback() {
             _isPlaying = false;
+
             _clipTimer?.Stop();
             _clipTimer = null;
 
@@ -403,7 +411,6 @@ namespace ClipClue.Pages.Play {
                 // keep placeholder
             }
         }
-
 
         private void NextButton_Click(object sender, RoutedEventArgs e) {
             if (_currentRound >= _totalRounds) {
