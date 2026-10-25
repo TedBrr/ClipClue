@@ -344,6 +344,11 @@ namespace ClipClue.Pages.Play {
             }
         }
 
+        private void BrowseBack_CanExecute(object sender, CanExecuteRoutedEventArgs e) {
+            e.CanExecute = false; // Disables backspace / Alt+Left page navigation
+            e.Handled = true;
+        }
+
         private void SubmitGuessButton_Click(object sender, RoutedEventArgs e) {
             if (_hasGuessedThisRound || _currentTrack == null) return;
 

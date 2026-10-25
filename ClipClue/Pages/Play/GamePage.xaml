@@ -11,6 +11,10 @@
       Unloaded="Page_Unloaded"
       PreviewKeyDown="Page_PreviewKeyDown">
 
+    <Page.CommandBindings>
+        <CommandBinding Command="NavigationCommands.BrowseBack" CanExecute="BrowseBack_CanExecute" />
+    </Page.CommandBindings>
+
     <Page.Resources>
         <!-- Primary Accent Button Style -->
         <Style x:Key="PrimaryButtonStyle" TargetType="Button">
