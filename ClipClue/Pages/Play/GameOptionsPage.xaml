@@ -64,6 +64,73 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <!-- Slider Style -->
+        <Style x:Key="ModernSliderStyle" TargetType="Slider">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid VerticalAlignment="Center" Height="24">
+                            <!-- Track Background -->
+                            <Border x:Name="TrackBackground" 
+                                    Height="6" 
+                                    Background="#E5E7EB" 
+                                    CornerRadius="3" 
+                                    VerticalAlignment="Center"/>
+
+                            <!-- Track -->
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Focusable="False" IsHitTestVisible="False">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Background="#2563EB" Height="6" CornerRadius="3,0,0,3" VerticalAlignment="Center"/>
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Focusable="False" IsHitTestVisible="False">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Background="Transparent" Height="6" VerticalAlignment="Center"/>
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb x:Name="Thumb" Width="18" Height="18" Cursor="Hand">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border x:Name="ThumbBorder" 
+                                                        Background="#2563EB" 
+                                                        BorderBrush="White" 
+                                                        BorderThickness="2" 
+                                                        CornerRadius="9">
+                                                    <Border.Effect>
+                                                        <DropShadowEffect BlurRadius="6" ShadowDepth="1" Opacity="0.15" Direction="270"/>
+                                                    </Border.Effect>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="ThumbBorder" Property="Background" Value="#1D4ED8"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsDragging" Value="True">
+                                                        <Setter TargetName="ThumbBorder" Property="Background" Value="#1E40AF"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Page.Resources>
 
     <Grid Background="#F3F4F6">
@@ -126,11 +193,13 @@
                         </Grid.ColumnDefinitions>
 
                         <TextBlock Grid.Row="0" Grid.Column="0" Text="Clip Length" FontSize="13" FontWeight="SemiBold" Foreground="#374151"/>
-                        <TextBlock Grid.Row="0" Grid.Column="1" x:Name="ClipLengthValueText" Text="3.0s" FontSize="13" FontWeight="SemiBold" Foreground="#2563EB"/>
+                        <TextBlock Grid.Row="0" Grid.Column="1" x:Name="ClipLengthValueText" Text="4.0s" FontSize="13" FontWeight="SemiBold" Foreground="#2563EB"/>
 
                         <Slider Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" 
                                 x:Name="ClipLengthSlider" 
-                                Minimum="0.5" Maximum="5.0" Value="3.0" TickFrequency="0.5" IsSnapToTickEnabled="True"
+                                Style="{StaticResource ModernSliderStyle}"
+                                Minimum="0.5" Maximum="5.0" Value="4.0" TickFrequency="0.5" IsSnapToTickEnabled="True"
+                                IsMoveToPointEnabled="True"
                                 ValueChanged="ClipLengthSlider_ValueChanged"
                                 Margin="0,8,0,0"/>
                     </Grid>
