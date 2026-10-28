@@ -20,9 +20,20 @@ namespace ClipClue.Pages.Settings
 
         private void LoadSettingsToUI()
         {
+            // Map the enum value to the corresponding ComboBox item text
+            string targetColourText = _settingsManager.ColourScheme switch
+            {
+                ColourTheme.Violet => "Violet",
+                ColourTheme.Green => "Green",
+                ColourTheme.Blue => "Blue",
+                ColourTheme.Red => "Red",
+                ColourTheme.ClassicBrown => "Classic Brown (Default)",
+                _ => "Classic Brown (Default)"
+            };
+
             foreach (ComboBoxItem item in ColourSchemeComboBox.Items)
             {
-                if (item.Content?.ToString() == _settingsManager.ColourScheme)
+                if (item.Content?.ToString() == targetColourText)
                 {
                     item.IsSelected = true;
                     break;
@@ -51,7 +62,17 @@ namespace ClipClue.Pages.Settings
         {
             if (ColourSchemeComboBox.SelectedItem is ComboBoxItem selectedSchemeItem)
             {
-                _settingsManager.ColourScheme = selectedSchemeItem.Content?.ToString() ?? "Classic Brown (Default)";
+                string schemeText = selectedSchemeItem.Content?.ToString() ?? "Classic Brown (Default)";
+
+                // Map the selected ComboBox text back to the ColourTheme enum
+                _settingsManager.ColourScheme = schemeText switch
+                {
+                    "Violet" => ColourTheme.Violet,
+                    "Green" => ColourTheme.Green,
+                    "Blue" => ColourTheme.Blue,
+                    "Red" => ColourTheme.Red,
+                    _ => ColourTheme.ClassicBrown
+                };
             }
 
             _settingsManager.StoreSongsInDatabase = StoreSongsCheckBox.IsChecked ?? false;

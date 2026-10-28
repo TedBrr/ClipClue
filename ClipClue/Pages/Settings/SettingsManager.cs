@@ -1,14 +1,28 @@
 ﻿using System;
 using System.ComponentModel;
+using System.IO;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Windows;
 using System.Windows.Media;
 
 namespace ClipClue.Pages.Settings
 {
+    public enum ColourTheme
+    {
+        ClassicBrown,
+        Violet,
+        Green,
+        Blue,
+        Red
+    }
+
     public class SettingsManager : INotifyPropertyChanged
     {
-        private string _colourScheme = "Classic Brown (Default)";
-        public string ColourScheme
+        private const string FilePath = "AppOptions.json";
+
+        private ColourTheme _colourScheme = ColourTheme.ClassicBrown;
+        public ColourTheme ColourScheme
         {
             get => _colourScheme;
             set
@@ -18,6 +32,7 @@ namespace ClipClue.Pages.Settings
                     _colourScheme = value;
                     OnPropertyChanged(nameof(ColourScheme));
                     ApplyColourScheme();
+                    Save();
                 }
             }
         }
@@ -32,6 +47,7 @@ namespace ClipClue.Pages.Settings
                 {
                     _storeSongsInDatabase = value;
                     OnPropertyChanged(nameof(StoreSongsInDatabase));
+                    Save();
                 }
             }
         }
@@ -46,13 +62,66 @@ namespace ClipClue.Pages.Settings
                 {
                     _clipDuration = value;
                     OnPropertyChanged(nameof(ClipDuration));
+                    Save();
                 }
             }
         }
 
         public SettingsManager()
         {
+            Load();
             ApplyColourScheme();
+        }
+
+        public void Load()
+        {
+            try
+            {
+                if (File.Exists(FilePath))
+                {
+                    string json = File.ReadAllText(FilePath);
+                    var options = JsonSerializer.Deserialize<SettingsData>(json, new JsonSerializerOptions
+                    {
+                        Converters = { new JsonStringEnumConverter() }
+                    });
+
+                    if (options != null)
+                    {
+                        _colourScheme = options.ColourScheme;
+                        _storeSongsInDatabase = options.StoreSongsInDatabase;
+                        _clipDuration = options.ClipDuration;
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                // Fallback to default values if the file is missing or corrupted
+            }
+        }
+
+        public void Save()
+        {
+            try
+            {
+                var options = new SettingsData
+                {
+                    ColourScheme = _colourScheme,
+                    StoreSongsInDatabase = _storeSongsInDatabase,
+                    ClipDuration = _clipDuration
+                };
+
+                string json = JsonSerializer.Serialize(options, new JsonSerializerOptions
+                {
+                    WriteIndented = true,
+                    Converters = { new JsonStringEnumConverter() }
+                });
+
+                File.WriteAllText(FilePath, json);
+            }
+            catch (Exception)
+            {
+                // Handle or log serialization errors if necessary
+            }
         }
 
         public void ApplyColourScheme()
@@ -62,7 +131,7 @@ namespace ClipClue.Pages.Settings
 
             switch (_colourScheme)
             {
-                case "Violet":
+                case ColourTheme.Violet:
                     primary = (Color)ColorConverter.ConvertFromString("#7c3aed");
                     primaryHover = (Color)ColorConverter.ConvertFromString("#6d28d9");
                     primaryPressed = (Color)ColorConverter.ConvertFromString("#5b21b6");
@@ -73,7 +142,7 @@ namespace ClipClue.Pages.Settings
                     border = (Color)ColorConverter.ConvertFromString("#e2e8f0");
                     lightBg = (Color)ColorConverter.ConvertFromString("#f1f5f9");
                     break;
-                case "Green":
+                case ColourTheme.Green:
                     primary = (Color)ColorConverter.ConvertFromString("#16a34a");
                     primaryHover = (Color)ColorConverter.ConvertFromString("#15803d");
                     primaryPressed = (Color)ColorConverter.ConvertFromString("#166534");
@@ -84,7 +153,7 @@ namespace ClipClue.Pages.Settings
                     border = (Color)ColorConverter.ConvertFromString("#bbf7d0");
                     lightBg = (Color)ColorConverter.ConvertFromString("#dcfce7");
                     break;
-                case "Blue":
+                case ColourTheme.Blue:
                     primary = (Color)ColorConverter.ConvertFromString("#2563eb");
                     primaryHover = (Color)ColorConverter.ConvertFromString("#1d4ed8");
                     primaryPressed = (Color)ColorConverter.ConvertFromString("#1e40af");
@@ -95,7 +164,7 @@ namespace ClipClue.Pages.Settings
                     border = (Color)ColorConverter.ConvertFromString("#bfdbfe");
                     lightBg = (Color)ColorConverter.ConvertFromString("#dbeafe");
                     break;
-                case "Red":
+                case ColourTheme.Red:
                     primary = (Color)ColorConverter.ConvertFromString("#dc2626");
                     primaryHover = (Color)ColorConverter.ConvertFromString("#b91c1c");
                     primaryPressed = (Color)ColorConverter.ConvertFromString("#991b1b");
@@ -106,7 +175,7 @@ namespace ClipClue.Pages.Settings
                     border = (Color)ColorConverter.ConvertFromString("#fecaca");
                     lightBg = (Color)ColorConverter.ConvertFromString("#fee2e2");
                     break;
-                case "Classic Brown (Default)":
+                case ColourTheme.ClassicBrown:
                 default:
                     primary = (Color)ColorConverter.ConvertFromString("#cd6e00");
                     primaryHover = (Color)ColorConverter.ConvertFromString("#b56200");
@@ -135,5 +204,13 @@ namespace ClipClue.Pages.Settings
         public event PropertyChangedEventHandler? PropertyChanged;
         protected void OnPropertyChanged(string propertyName) =>
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+    }
+
+    // Data Transfer Object for clean JSON serialization
+    public class SettingsData
+    {
+        public ColourTheme ColourScheme { get; set; } = ColourTheme.ClassicBrown;
+        public bool StoreSongsInDatabase { get; set; } = false;
+        public int ClipDuration { get; set; } = 5;
     }
 }
