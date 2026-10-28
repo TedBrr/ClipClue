@@ -481,8 +481,7 @@ namespace ClipClue.Pages.Play {
             StopPlayback();
             FinalScoreText.Text = $"You scored {_score} / {_totalRounds}";
             double pct = _totalRounds > 0 ? (double)_score / _totalRounds * 100 : 0;
-            string emoji = pct >= 80 ? "🏆" : pct >= 50 ? "👍" : "💪";
-            FinalSummaryText.Text = $"{emoji} {(_isTitleMode ? "Title" : "Album")} mode complete.\nYou identified {_score} out of {_totalRounds} correctly.";
+            FinalSummaryText.Text = $"You identified {_score} out of {_totalRounds} correctly.";
             GameOverOverlay.Visibility = Visibility.Visible;
         }
 
