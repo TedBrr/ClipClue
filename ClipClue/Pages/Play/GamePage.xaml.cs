@@ -7,13 +7,17 @@ using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using Microsoft.EntityFrameworkCore;
 using NAudio.Wave;
+using ClipClue.Pages.Settings;
 
-namespace ClipClue.Pages.Play {
-    public partial class GamePage : Page {
+namespace ClipClue.Pages.Play
+{
+    public partial class GamePage : Page
+    {
         private readonly bool _isTitleMode;
         private readonly int _totalRounds;
         private readonly ClipStartingPoint _clipPoint;
         private readonly double _clipLengthSeconds;
+        private SettingsManager _settingsManager;
         private TimeSpan? _currentStartTime;
 
         private AppDbContext _context = new();
@@ -36,12 +40,17 @@ namespace ClipClue.Pages.Play {
         private MemoryStream? _audioStream;
         private DispatcherTimer? _clipTimer;
 
-        public GamePage(bool isTitleMode, int rounds, ClipStartingPoint clipPoint, double clipLengthSeconds) {
+        public GamePage(bool isTitleMode, int rounds, ClipStartingPoint clipPoint, double clipLengthSeconds)
+            : this(isTitleMode, rounds, clipPoint, clipLengthSeconds, new SettingsManager()) { }
+
+        public GamePage(bool isTitleMode, int rounds, ClipStartingPoint clipPoint, double clipLengthSeconds, SettingsManager settingsManager)
+        {
             InitializeComponent();
             _isTitleMode = isTitleMode;
             _totalRounds = rounds;
             _clipPoint = clipPoint;
             _clipLengthSeconds = clipLengthSeconds;
+            _settingsManager = settingsManager;
 
             ModeLabelText.Text = isTitleMode ? "Title Mode" : "Album Mode";
             GuessPromptText.Text = isTitleMode ? "What is the track title?" : "What is the album name?";
@@ -88,16 +97,20 @@ namespace ClipClue.Pages.Play {
             }
         }
 
-        private void BuildSuggestionList() {
+        private void BuildSuggestionList()
+        {
             _allSuggestionStrings.Clear();
-            if (_isTitleMode) {
+            if (_isTitleMode)
+            {
                 _allSuggestionStrings = _allTracks
                     .Select(t => t.Title)
                     .Where(t => !string.IsNullOrWhiteSpace(t))
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .OrderBy(t => t)
                     .ToList();
-            } else {
+            }
+            else
+            {
                 _allSuggestionStrings = _context.Albums.Local
                     .Select(a => a.Title)
                     .Where(t => !string.IsNullOrWhiteSpace(t))
@@ -107,8 +120,10 @@ namespace ClipClue.Pages.Play {
             }
         }
 
-        private void StartNextRound() {
-            if (_currentRound >= _totalRounds) {
+        private void StartNextRound()
+        {
+            if (_currentRound >= _totalRounds)
+            {
                 ShowGameOver();
                 return;
             }
@@ -129,7 +144,8 @@ namespace ClipClue.Pages.Play {
             _playedTrackIds.Add(_currentTrack.Id);
 
             _currentAlbum = null;
-            if (_currentTrack.AlbumId.HasValue) {
+            if (_currentTrack.AlbumId.HasValue)
+            {
                 _currentAlbum = _context.Albums.Local.FirstOrDefault(a => a.Id == _currentTrack.AlbumId.Value)
                              ?? _context.Albums.FirstOrDefault(a => a.Id == _currentTrack.AlbumId.Value);
             }
@@ -160,7 +176,8 @@ namespace ClipClue.Pages.Play {
             }), DispatcherPriority.Loaded);
         }
 
-        private void UpdateProgressUI() {
+        private void UpdateProgressUI()
+        {
             RoundLabelText.Text = $"Round {_currentRound} of {_totalRounds}";
             int answered = Math.Max(0, _currentRound - 1);
             if (_hasGuessedThisRound) answered = _currentRound;
@@ -169,23 +186,28 @@ namespace ClipClue.Pages.Play {
             ScoreText.Text = $"Score: {_score}";
 
             double progressPct = _totalRounds > 0 ? (double)answered / _totalRounds * 100.0 : 0;
-            if (RoundProgressBar != null) {
+            if (RoundProgressBar != null)
+            {
                 RoundProgressBar.Value = progressPct;
             }
         }
 
-        private void PlayClipButton_Click(object sender, RoutedEventArgs e) {
+        private void PlayClipButton_Click(object sender, RoutedEventArgs e)
+        {
             PlayClip();
         }
 
-        private void PlayClip() {
+        private void PlayClip()
+        {
             if (_currentTrack == null || _isPlaying) return;
 
-            try {
+            try
+            {
                 StopPlayback();
 
                 var blobRecord = _context.TrackBlobs.FirstOrDefault(b => b.TrackId == _currentTrack.Id);
-                if (blobRecord == null || blobRecord.Data == null || blobRecord.Data.Length == 0) {
+                if (blobRecord == null || blobRecord.Data == null || blobRecord.Data.Length == 0)
+                {
                     MessageBox.Show("Track audio data is missing from the database.", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
@@ -218,7 +240,8 @@ namespace ClipClue.Pages.Play {
                 PlayClipButton.IsEnabled = false;
                 PlayClipButton.Content = "Playing…";
 
-                _clipTimer = new DispatcherTimer {
+                _clipTimer = new DispatcherTimer
+                {
                     Interval = TimeSpan.FromSeconds(_clipLengthSeconds)
                 };
                 _clipTimer.Tick += (s, args) => {
@@ -228,17 +251,21 @@ namespace ClipClue.Pages.Play {
                     PlayClipButton.IsEnabled = true;
                 };
                 _clipTimer.Start();
-            } catch (Exception ex) {
+            }
+            catch (Exception ex)
+            {
                 MessageBox.Show($"Error playing audio: {ex.Message}", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Error);
                 StopPlayback();
             }
         }
 
-        private TimeSpan CalculateStartTime(TimeSpan totalDuration) {
+        private TimeSpan CalculateStartTime(TimeSpan totalDuration)
+        {
             double totalSec = totalDuration.TotalSeconds;
             double clipSec = _clipLengthSeconds;
 
-            return _clipPoint switch {
+            return _clipPoint switch
+            {
                 ClipStartingPoint.Beginning => TimeSpan.Zero,
                 ClipStartingPoint.Middle => TimeSpan.FromSeconds(Math.Max(0, (totalSec / 2.0) - (clipSec / 2.0))),
                 ClipStartingPoint.End => TimeSpan.FromSeconds(Math.Max(0, totalSec - clipSec)),
@@ -247,7 +274,8 @@ namespace ClipClue.Pages.Play {
             };
         }
 
-        private void StopPlayback() {
+        private void StopPlayback()
+        {
             _isPlaying = false;
 
             _clipTimer?.Stop();
@@ -263,10 +291,12 @@ namespace ClipClue.Pages.Play {
             _audioStream = null;
         }
 
-        private void GuessTextBox_TextChanged(object sender, TextChangedEventArgs e) {
+        private void GuessTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
             string query = GuessTextBox.Text?.Trim() ?? string.Empty;
 
-            if (string.IsNullOrEmpty(query) || _hasGuessedThisRound) {
+            if (string.IsNullOrEmpty(query) || _hasGuessedThisRound)
+            {
                 SuggestionsBorder.Visibility = Visibility.Collapsed;
                 SubmitGuessButton.IsEnabled = false;
                 return;
@@ -277,10 +307,13 @@ namespace ClipClue.Pages.Play {
                 .Take(8)
                 .ToList();
 
-            if (matches.Count > 0) {
+            if (matches.Count > 0)
+            {
                 SuggestionsListBox.ItemsSource = matches;
                 SuggestionsBorder.Visibility = Visibility.Visible;
-            } else {
+            }
+            else
+            {
                 SuggestionsBorder.Visibility = Visibility.Collapsed;
             }
 
@@ -289,8 +322,10 @@ namespace ClipClue.Pages.Play {
             SubmitGuessButton.IsEnabled = exactMatch;
         }
 
-        private void SuggestionsListBox_SelectionChanged(object sender, SelectionChangedEventArgs e) {
-            if (SuggestionsListBox.SelectedItem is string selected) {
+        private void SuggestionsListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (SuggestionsListBox.SelectedItem is string selected)
+            {
                 GuessTextBox.Text = selected;
                 SuggestionsBorder.Visibility = Visibility.Collapsed;
                 SubmitGuessButton.IsEnabled = true;
@@ -300,19 +335,26 @@ namespace ClipClue.Pages.Play {
             }
         }
 
-        private void GuessTextBox_KeyDown(object sender, KeyEventArgs e) {
-            if (e.Key == Key.Enter) {
-                if (SubmitGuessButton.IsEnabled) {
+        private void GuessTextBox_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                if (SubmitGuessButton.IsEnabled)
+                {
                     SubmitGuessButton_Click(sender, e);
                     e.Handled = true;
                 }
-            } else if (e.Key == Key.Tab) {
-                // Tab to select/autocomplete the top suggestion
-                if (SuggestionsBorder.Visibility == Visibility.Visible && SuggestionsListBox.Items.Count > 0) {
-                    if (SuggestionsListBox.SelectedItem == null) {
+            }
+            else if (e.Key == Key.Tab)
+            {
+                if (SuggestionsBorder.Visibility == Visibility.Visible && SuggestionsListBox.Items.Count > 0)
+                {
+                    if (SuggestionsListBox.SelectedItem == null)
+                    {
                         SuggestionsListBox.SelectedIndex = 0;
                     }
-                    if (SuggestionsListBox.SelectedItem is string selected) {
+                    if (SuggestionsListBox.SelectedItem is string selected)
+                    {
                         GuessTextBox.Text = selected;
                         SuggestionsBorder.Visibility = Visibility.Collapsed;
                         SubmitGuessButton.IsEnabled = true;
@@ -320,11 +362,14 @@ namespace ClipClue.Pages.Play {
                         e.Handled = true;
                     }
                 }
-            } else if (e.Key == Key.Down) {
-                // Move focus down into the suggestions list
-                if (SuggestionsBorder.Visibility == Visibility.Visible && SuggestionsListBox.Items.Count > 0) {
+            }
+            else if (e.Key == Key.Down)
+            {
+                if (SuggestionsBorder.Visibility == Visibility.Visible && SuggestionsListBox.Items.Count > 0)
+                {
                     SuggestionsListBox.Focus();
-                    if (SuggestionsListBox.SelectedIndex < 0) {
+                    if (SuggestionsListBox.SelectedIndex < 0)
+                    {
                         SuggestionsListBox.SelectedIndex = 0;
                     }
                     e.Handled = true;
@@ -332,9 +377,12 @@ namespace ClipClue.Pages.Play {
             }
         }
 
-        private void SuggestionsListBox_KeyDown(object sender, KeyEventArgs e) {
-            if (e.Key == Key.Enter || e.Key == Key.Tab) {
-                if (SuggestionsListBox.SelectedItem is string selected) {
+        private void SuggestionsListBox_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter || e.Key == Key.Tab)
+            {
+                if (SuggestionsListBox.SelectedItem is string selected)
+                {
                     GuessTextBox.Text = selected;
                     SuggestionsBorder.Visibility = Visibility.Collapsed;
                     SubmitGuessButton.IsEnabled = true;
@@ -342,7 +390,9 @@ namespace ClipClue.Pages.Play {
                     GuessTextBox.CaretIndex = GuessTextBox.Text.Length;
                     e.Handled = true;
                 }
-            } else if (e.Key == Key.Escape) {
+            }
+            else if (e.Key == Key.Escape)
+            {
                 SuggestionsBorder.Visibility = Visibility.Collapsed;
                 GuessTextBox.Focus();
                 e.Handled = true;
@@ -388,7 +438,8 @@ namespace ClipClue.Pages.Play {
             e.Handled = true;
         }
 
-        private void SubmitGuessButton_Click(object sender, RoutedEventArgs e) {
+        private void SubmitGuessButton_Click(object sender, RoutedEventArgs e)
+        {
             if (_hasGuessedThisRound || _currentTrack == null) return;
 
             string guess = GuessTextBox.Text?.Trim() ?? string.Empty;
@@ -411,21 +462,27 @@ namespace ClipClue.Pages.Play {
             bool isCorrect;
             string correctAnswer;
 
-            if (_isTitleMode) {
+            if (_isTitleMode)
+            {
                 correctAnswer = _currentTrack.Title;
                 isCorrect = guess.Equals(correctAnswer, StringComparison.OrdinalIgnoreCase);
-            } else {
+            }
+            else
+            {
                 correctAnswer = _currentAlbum?.Title ?? "(Unknown Album)";
                 isCorrect = _currentAlbum != null && guess.Equals(_currentAlbum.Title, StringComparison.OrdinalIgnoreCase);
             }
 
-            if (isCorrect) {
+            if (isCorrect)
+            {
                 _score++;
                 ResultBadge.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#D1FAE5"));
                 ResultBadge.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#10B981"));
                 ResultText.Text = "✓ Correct!";
                 ResultText.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#047857"));
-            } else {
+            }
+            else
+            {
                 ResultBadge.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FEE2E2"));
                 ResultBadge.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EF4444"));
                 ResultText.Text = $"✗ Incorrect!";
@@ -448,13 +505,15 @@ namespace ClipClue.Pages.Play {
             }), DispatcherPriority.Loaded);
         }
 
-        private void LoadCoverImage(string? path) {
+        private void LoadCoverImage(string? path)
+        {
             CoverImage.Source = null;
             NoCoverText.Visibility = Visibility.Visible;
 
             if (string.IsNullOrEmpty(path) || !File.Exists(path)) return;
 
-            try {
+            try
+            {
                 var image = new BitmapImage();
                 image.BeginInit();
                 image.CreateOptions = BitmapCreateOptions.IgnoreImageCache;
@@ -464,35 +523,41 @@ namespace ClipClue.Pages.Play {
                 image.Freeze();
                 CoverImage.Source = image;
                 NoCoverText.Visibility = Visibility.Collapsed;
-            } catch {
-                // keep placeholder
             }
+            catch { }
         }
 
-        private void NextButton_Click(object sender, RoutedEventArgs e) {
-            if (_currentRound >= _totalRounds) {
+        private void NextButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_currentRound >= _totalRounds)
+            {
                 ShowGameOver();
-            } else {
+            }
+            else
+            {
                 StartNextRound();
             }
         }
 
-        private void ShowGameOver() {
+        private void ShowGameOver()
+        {
             StopPlayback();
             FinalScoreText.Text = $"You scored {_score} / {_totalRounds}";
-            double pct = _totalRounds > 0 ? (double)_score / _totalRounds * 100 : 0;
             FinalSummaryText.Text = $"You identified {_score} out of {_totalRounds} correctly.";
             GameOverOverlay.Visibility = Visibility.Visible;
         }
 
-        private void BackToOptions_Click(object sender, RoutedEventArgs e) {
+        private void BackToOptions_Click(object sender, RoutedEventArgs e)
+        {
             NavigationService?.GoBack();
         }
 
-        private void QuitButton_Click(object sender, RoutedEventArgs e) {
+        private void QuitButton_Click(object sender, RoutedEventArgs e)
+        {
             var result = MessageBox.Show("Are you sure you want to quit the current game?", "Quit Game",
                 MessageBoxButton.YesNo, MessageBoxImage.Question);
-            if (result == MessageBoxResult.Yes) {
+            if (result == MessageBoxResult.Yes)
+            {
                 StopPlayback();
                 NavigationService?.GoBack();
             }

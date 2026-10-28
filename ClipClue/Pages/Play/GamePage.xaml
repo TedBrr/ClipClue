@@ -20,7 +20,7 @@
     <Page.Resources>
         <!-- Primary Accent Button Style -->
         <Style x:Key="PrimaryButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="#cd6e00"/>
+            <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontSize" Value="13"/>
@@ -35,14 +35,14 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#b56200"/>
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource PrimaryHoverBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#9e5500"/>
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource PrimaryPressedBrush}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="border" Property="Background" Value="#F1EDE9"/>
-                                <Setter Property="Foreground" Value="#716051"/>
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource LightBackgroundBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -52,9 +52,9 @@
 
         <!-- Secondary / Outline Button Style -->
         <Style x:Key="OutlineButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="#ffffff"/>
-            <Setter Property="Foreground" Value="#1A120B"/>
-            <Setter Property="BorderBrush" Value="#E3DDD7"/>
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushKey}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="FontWeight" Value="Medium"/>
             <Setter Property="FontSize" Value="13"/>
@@ -68,11 +68,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#FDFCFB"/>
-                                <Setter TargetName="border" Property="BorderBrush" Value="#d6cfc7"/>
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource BackgroundBrush}"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource BorderBrushKey}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#F1EDE9"/>
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource LightBackgroundBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -81,14 +81,14 @@
         </Style>
     </Page.Resources>
 
-    <Grid Background="#FDFCFB">
+    <Grid Background="{DynamicResource BackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
         <!-- HEADER BAR with Progress & Score -->
-        <Border Grid.Row="0" Background="#ffffff" BorderBrush="#E3DDD7" BorderThickness="0,0,0,1" Padding="28,16">
+        <Border Grid.Row="0" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushKey}" BorderThickness="0,0,0,1" Padding="28,16">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -102,9 +102,9 @@
                 <!-- Round Progress & Info -->
                 <StackPanel Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Width="360">
                     <DockPanel LastChildFill="False">
-                        <TextBlock x:Name="RoundLabelText" DockPanel.Dock="Left" Text="Round 1 of 5" FontSize="16" FontWeight="Bold" Foreground="#1A120B"/>
-                        <Border DockPanel.Dock="Right" Background="#F1EDE9" CornerRadius="12" Padding="10,3">
-                            <TextBlock x:Name="ModeLabelText" Text="Title Mode" FontSize="11" FontWeight="SemiBold" Foreground="#cd6e00"/>
+                        <TextBlock x:Name="RoundLabelText" DockPanel.Dock="Left" Text="Round 1 of 5" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <Border DockPanel.Dock="Right" Background="{DynamicResource LightBackgroundBrush}" CornerRadius="12" Padding="10,3">
+                            <TextBlock x:Name="ModeLabelText" Text="Title Mode" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}"/>
                         </Border>
                     </DockPanel>
 
@@ -113,17 +113,17 @@
                                  Height="6" 
                                  Minimum="0" Maximum="100" Value="0"
                                  Margin="0,8,0,0"
-                                 Foreground="#cd6e00"
-                                 Background="#E3DDD7"
+                                 Foreground="{DynamicResource PrimaryBrush}"
+                                 Background="{DynamicResource BorderBrushKey}"
                                  BorderThickness="0"/>
-                    <TextBlock x:Name="ProgressText" Text="0 answered · 5 remaining" FontSize="11" Foreground="#716051" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                    <TextBlock x:Name="ProgressText" Text="0 answered · 5 remaining" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
                 </StackPanel>
 
                 <!-- Score Counter Badge -->
-                <Border Grid.Column="2" Background="#F1EDE9" CornerRadius="10" Padding="14,8" VerticalAlignment="Center">
+                <Border Grid.Column="2" Background="{DynamicResource LightBackgroundBrush}" CornerRadius="10" Padding="14,8" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="⭐ " FontSize="14" VerticalAlignment="Center"/>
-                        <TextBlock x:Name="ScoreText" Text="Score: 0" FontSize="14" FontWeight="Bold" Foreground="#cd6e00" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="ScoreText" Text="Score: 0" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource PrimaryBrush}" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Border>
             </Grid>
@@ -131,7 +131,7 @@
 
         <!-- MAIN CONTENT CONTAINER -->
         <Grid Grid.Row="1" Margin="24">
-            <Border Background="#ffffff" CornerRadius="16" BorderBrush="#E3DDD7" BorderThickness="1" Padding="40" 
+            <Border Background="{DynamicResource CardBackgroundBrush}" CornerRadius="16" BorderBrush="{DynamicResource BorderBrushKey}" BorderThickness="1" Padding="40" 
                     MaxWidth="640" MaxHeight="600" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Border.Effect>
                     <DropShadowEffect Color="#716051" Direction="270" ShadowDepth="4" BlurRadius="16" Opacity="0.06"/>
@@ -147,23 +147,23 @@
 
                     <!-- Clip Player Section -->
                     <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,0,0,24">
-                        <TextBlock Text="🎧 Listen to the Audio Clip" FontSize="15" FontWeight="Bold" Foreground="#1A120B" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                        <TextBlock Text="🎧 Listen to the Audio Clip" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,10"/>
 
-                        <Border Background="#FDFCFB" BorderBrush="#E3DDD7" BorderThickness="1" CornerRadius="14" Padding="32,20" Width="340">
+                        <Border Background="{DynamicResource BackgroundBrush}" BorderBrush="{DynamicResource BorderBrushKey}" BorderThickness="1" CornerRadius="14" Padding="32,20" Width="340">
                             <StackPanel HorizontalAlignment="Center">
-                                <TextBlock x:Name="ClipStatusText" Text="Ready to play" FontSize="13" FontWeight="Medium" Foreground="#716051" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                                <TextBlock x:Name="ClipStatusText" Text="Ready to play" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,10"/>
                                 <Button x:Name="PlayClipButton" Content="▶  Play Clip" Click="PlayClipButton_Click" 
                                         Style="{StaticResource PrimaryButtonStyle}" FontSize="14" Padding="24,10" HorizontalAlignment="Center"/>
-                                <TextBlock x:Name="ClipInfoText" Text="" FontSize="11" Foreground="#716051" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                                <TextBlock x:Name="ClipInfoText" Text="" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,8,0,0"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>
 
                     <!-- Guess Input & Autocomplete Area -->
                     <StackPanel Grid.Row="1" Margin="0,0,0,12">
-                        <TextBlock x:Name="GuessPromptText" Text="What is the track title?" FontSize="14" FontWeight="SemiBold" Foreground="#1A120B" Margin="0,0,0,8"/>
+                        <TextBlock x:Name="GuessPromptText" Text="What is the track title?" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,8"/>
 
-                        <Border Background="#FDFCFB" BorderBrush="#d6cfc7" BorderThickness="1" CornerRadius="10" Padding="4">
+                        <Border Background="{DynamicResource BackgroundBrush}" BorderBrush="{DynamicResource BorderBrushKey}" BorderThickness="1" CornerRadius="10" Padding="4">
                             <TextBox x:Name="GuessTextBox" 
                                      FontSize="15" 
                                      Padding="12,10" 
@@ -177,8 +177,8 @@
 
                         <!-- Autocomplete Suggestions Dropdown -->
                         <Border x:Name="SuggestionsBorder" 
-                                Background="#ffffff" 
-                                BorderBrush="#d6cfc7" 
+                                Background="{DynamicResource CardBackgroundBrush}" 
+                                BorderBrush="{DynamicResource BorderBrushKey}" 
                                 BorderThickness="1" 
                                 CornerRadius="10" 
                                 Margin="0,4,0,0"
@@ -202,10 +202,10 @@
                                                     </Border>
                                                     <ControlTemplate.Triggers>
                                                         <Trigger Property="IsMouseOver" Value="True">
-                                                            <Setter TargetName="Bd" Property="Background" Value="#F1EDE9"/>
+                                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource LightBackgroundBrush}"/>
                                                         </Trigger>
                                                         <Trigger Property="IsSelected" Value="True">
-                                                            <Setter TargetName="Bd" Property="Background" Value="#E3DDD7"/>
+                                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BorderBrushKey}"/>
                                                         </Trigger>
                                                     </ControlTemplate.Triggers>
                                                 </ControlTemplate>
@@ -215,7 +215,7 @@
                                 </ListBox.ItemContainerStyle>
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
-                                        <TextBlock Text="{Binding}" FontSize="13" Foreground="#1A120B"/>
+                                        <TextBlock Text="{Binding}" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}"/>
                                     </DataTemplate>
                                 </ListBox.ItemTemplate>
                             </ListBox>
@@ -227,7 +227,7 @@
                         <Button x:Name="SubmitGuessButton" Content="Submit Guess" Click="SubmitGuessButton_Click" 
                                 Style="{StaticResource PrimaryButtonStyle}" Height="46" FontSize="14"
                                 IsEnabled="False"/>
-                        <TextBlock x:Name="FeedbackText" Text="" FontSize="13" FontWeight="Medium" Foreground="#716051" 
+                        <TextBlock x:Name="FeedbackText" Text="" FontSize="13" FontWeight="Medium" Foreground="{DynamicResource TextSecondaryBrush}" 
                                    HorizontalAlignment="Center" Margin="0,10,0,0" TextAlignment="Center" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Grid>
@@ -236,7 +236,7 @@
 
         <!-- ANSWER REVEAL POPUP OVERLAY -->
         <Border x:Name="RevealOverlay" Grid.RowSpan="2" Background="#901A120B" Visibility="Collapsed">
-            <Border Background="#ffffff" CornerRadius="20" Padding="40,32" Width="460" 
+            <Border Background="{DynamicResource CardBackgroundBrush}" CornerRadius="20" Padding="40,32" Width="460" 
                     HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Border.Effect>
                     <DropShadowEffect Color="#1A120B" Direction="270" ShadowDepth="8" BlurRadius="24" Opacity="0.2"/>
@@ -248,7 +248,7 @@
                     </Border>
 
                     <!-- Album Cover Display -->
-                    <Border Width="150" Height="150" CornerRadius="14" Background="#F1EDE9" 
+                    <Border Width="150" Height="150" CornerRadius="14" Background="{DynamicResource LightBackgroundBrush}" 
                             HorizontalAlignment="Center" ClipToBounds="True" Margin="0,0,0,16">
                         <Grid>
                             <Image x:Name="CoverImage" Stretch="UniformToFill"/>
@@ -259,9 +259,9 @@
                     </Border>
 
                     <!-- Track & Album Info -->
-                    <TextBlock x:Name="RevealTitleText" FontSize="17" FontWeight="Bold" Foreground="#1A120B" 
+                    <TextBlock x:Name="RevealTitleText" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" 
                                TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,4"/>
-                    <TextBlock x:Name="RevealAlbumText" FontSize="13" Foreground="#716051" 
+                    <TextBlock x:Name="RevealAlbumText" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" 
                                TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,28"/>
 
                     <!-- Next Round Button -->
@@ -273,17 +273,17 @@
 
         <!-- GAME OVER OVERLAY -->
         <Border x:Name="GameOverOverlay" Grid.RowSpan="2" Background="#901A120B" Visibility="Collapsed">
-            <Border Background="#ffffff" CornerRadius="20" Padding="44,36" MaxWidth="440" 
+            <Border Background="{DynamicResource CardBackgroundBrush}" CornerRadius="20" Padding="44,36" MaxWidth="440" 
                     HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Border.Effect>
                     <DropShadowEffect Color="#1A120B" Direction="270" ShadowDepth="8" BlurRadius="24" Opacity="0.2"/>
                 </Border.Effect>
                 <StackPanel>
-                    <TextBlock Text="🏆 Game Complete!" FontSize="24" FontWeight="Bold" Foreground="#1A120B" 
+                    <TextBlock Text="🏆 Game Complete!" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" 
                                HorizontalAlignment="Center" Margin="0,0,0,8"/>
-                    <TextBlock x:Name="FinalScoreText" Text="You scored 0 / 5" FontSize="18" Foreground="#cd6e00" 
+                    <TextBlock x:Name="FinalScoreText" Text="You scored 0 / 5" FontSize="18" Foreground="{DynamicResource PrimaryBrush}" 
                                HorizontalAlignment="Center" FontWeight="Bold" Margin="0,0,0,16"/>
-                    <TextBlock x:Name="FinalSummaryText" Text="" FontSize="13" Foreground="#716051" 
+                    <TextBlock x:Name="FinalSummaryText" Text="" FontSize="13" Foreground="{DynamicResource TextSecondaryBrush}" 
                                TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,28"/>
                     <Button Content="Back to Options" Click="BackToOptions_Click" 
                             Style="{StaticResource PrimaryButtonStyle}" Height="46" FontSize="14"/>

@@ -12,7 +12,7 @@
 
     <Page.Resources>
         <Style x:Key="PrimaryButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="#cd6e00"/>
+            <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontSize" Value="15"/>
@@ -29,13 +29,14 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#b56200"/>
+                                <Setter Property="Background" Value="{DynamicResource PrimaryHoverBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter Property="Background" Value="#9e5500"/>
+                                <Setter Property="Background" Value="{DynamicResource PrimaryPressedBrush}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Background" Value="#c5bcaf"/>
+                                <Setter Property="Background" Value="{DynamicResource LightBackgroundBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
                                 <Setter Property="Cursor" Value="No"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -46,9 +47,9 @@
 
         <!-- Secondary Outline Button Style -->
         <Style x:Key="OutlineButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
-            <Setter Property="Background" Value="#ffffff"/>
-            <Setter Property="Foreground" Value="#716051"/>
-            <Setter Property="BorderBrush" Value="#d6cfc7"/>
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushKey}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -62,12 +63,12 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#F1EDE9"/>
+                                <Setter Property="Background" Value="{DynamicResource LightBackgroundBrush}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Background" Value="#FDFCFB"/>
-                                <Setter Property="Foreground" Value="#c5bcaf"/>
-                                <Setter Property="BorderBrush" Value="#E3DDD7"/>
+                                <Setter Property="Background" Value="{DynamicResource BackgroundBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushKey}"/>
                                 <Setter Property="Cursor" Value="No"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -77,13 +78,13 @@
         </Style>
     </Page.Resources>
 
-    <Grid Background="#FDFCFB">
+    <Grid Background="{DynamicResource BackgroundBrush}">
         <!-- Outer Card Container -->
-        <Border Background="#ffffff" 
+        <Border Background="{DynamicResource CardBackgroundBrush}" 
                 CornerRadius="16" 
                 Margin="24" 
                 Padding="40,32" 
-                BorderBrush="#E3DDD7" 
+                BorderBrush="{DynamicResource BorderBrushKey}" 
                 BorderThickness="1"
                 MaxWidth="520"
                 HorizontalAlignment="Center" 
@@ -95,12 +96,12 @@
                     <TextBlock Text="Select Mode" 
                                FontSize="28" 
                                FontWeight="Bold" 
-                               Foreground="#1A120B" 
+                               Foreground="{DynamicResource TextPrimaryBrush}" 
                                TextAlignment="Center"/>
 
                     <TextBlock Text="Choose what you want to guess from the audio clip!" 
                                FontSize="13" 
-                               Foreground="#716051" 
+                               Foreground="{DynamicResource TextSecondaryBrush}" 
                                TextAlignment="Center" 
                                Margin="0,6,0,0"/>
                 </StackPanel>

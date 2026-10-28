@@ -3,60 +3,78 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Navigation;
 
-namespace ClipClue.Pages.Play {
-    public partial class PlayPage : Page {
+namespace ClipClue.Pages.Play
+{
+    public partial class PlayPage : Page
+    {
         private AppDbContext _context = new();
         private bool _hasTracks;
         private SettingsManager _settingsManager;
+
         public PlayPage() : this(new SettingsManager()) { }
 
-        public PlayPage(SettingsManager settingsManager) {
+        public PlayPage(SettingsManager settingsManager)
+        {
             _settingsManager = settingsManager;
             InitializeComponent();
         }
 
-        private void Page_Loaded(object sender, RoutedEventArgs e) {
-            if (_context == null) {
+        private void Page_Loaded(object sender, RoutedEventArgs e)
+        {
+            if (_context == null)
+            {
                 _context = new AppDbContext();
             }
             _context.Database.EnsureCreated();
             CheckTracksAndShowError();
         }
 
-        private void CheckTracksAndShowError() {
-            try {
+        private void CheckTracksAndShowError()
+        {
+            try
+            {
                 _hasTracks = _context.Tracks.Any();
-            } catch {
+            }
+            catch
+            {
                 _hasTracks = false;
             }
 
-            if (!_hasTracks) {
+            if (!_hasTracks)
+            {
                 NoTracksWarningBanner.Visibility = Visibility.Visible;
                 GuessTrackButton.IsEnabled = false;
                 GuessAlbumButton.IsEnabled = false;
-            } else {
+            }
+            else
+            {
                 NoTracksWarningBanner.Visibility = Visibility.Collapsed;
                 GuessTrackButton.IsEnabled = true;
                 GuessAlbumButton.IsEnabled = true;
             }
         }
 
-        private void GuessTrack_Click(object sender, RoutedEventArgs e) {
+        private void GuessTrack_Click(object sender, RoutedEventArgs e)
+        {
             if (!_hasTracks) return;
-            NavigationService.Navigate(new GameOptionsPage(true));
+            NavigationService.Navigate(new GameOptionsPage(true, _settingsManager));
         }
 
-        private void GuessAlbum_Click(object sender, RoutedEventArgs e) {
+        private void GuessAlbum_Click(object sender, RoutedEventArgs e)
+        {
             if (!_hasTracks) return;
-            NavigationService.Navigate(new GameOptionsPage(false));
+            NavigationService.Navigate(new GameOptionsPage(false, _settingsManager));
         }
 
         private void Back_Click(object sender, RoutedEventArgs e) => NavigationService.GoBack();
 
-        private void Page_Unloaded(object sender, RoutedEventArgs e) {
-            try {
+        private void Page_Unloaded(object sender, RoutedEventArgs e)
+        {
+            try
+            {
                 _context?.Dispose();
-            } catch { }
+            }
+            catch { }
             _context = null!;
         }
     }

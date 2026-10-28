@@ -13,7 +13,7 @@
     <Page.Resources>
         <!-- Primary Action Button Style -->
         <Style x:Key="PrimaryButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="#cd6e00"/>
+            <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontSize" Value="15"/>
@@ -30,13 +30,14 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#b56200"/>
+                                <Setter Property="Background" Value="{DynamicResource PrimaryHoverBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter Property="Background" Value="#9e5500"/>
+                                <Setter Property="Background" Value="{DynamicResource PrimaryPressedBrush}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Background" Value="#c5bcaf"/>
+                                <Setter Property="Background" Value="{DynamicResource LightBackgroundBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
                                 <Setter Property="Cursor" Value="No"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -47,9 +48,9 @@
 
         <!-- Secondary Outline Button Style -->
         <Style x:Key="OutlineButtonStyle" TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
-            <Setter Property="Background" Value="#ffffff"/>
-            <Setter Property="Foreground" Value="#716051"/>
-            <Setter Property="BorderBrush" Value="#d6cfc7"/>
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushKey}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -63,12 +64,12 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#F1EDE9"/>
+                                <Setter Property="Background" Value="{DynamicResource LightBackgroundBrush}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Background" Value="#FDFCFB"/>
-                                <Setter Property="Foreground" Value="#c5bcaf"/>
-                                <Setter Property="BorderBrush" Value="#E3DDD7"/>
+                                <Setter Property="Background" Value="{DynamicResource BackgroundBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+                                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushKey}"/>
                                 <Setter Property="Cursor" Value="No"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
@@ -83,7 +84,7 @@
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="Medium"/>
-            <Setter Property="Foreground" Value="#716051"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -99,11 +100,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="#1A120B"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Border" Property="Background" Value="#ffffff"/>
-                                <Setter Property="Foreground" Value="#1A120B"/>
+                                <Setter TargetName="Border" Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
                                 <Setter Property="FontWeight" Value="SemiBold"/>
                                 <Setter TargetName="Border" Property="Effect">
                                     <Setter.Value>
@@ -132,11 +133,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="#1A120B"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Border" Property="Background" Value="#ffffff"/>
-                                <Setter Property="Foreground" Value="#1A120B"/>
+                                <Setter TargetName="Border" Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
                                 <Setter Property="FontWeight" Value="SemiBold"/>
                                 <Setter TargetName="Border" Property="Effect">
                                     <Setter.Value>
@@ -165,11 +166,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Foreground" Value="#1A120B"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Border" Property="Background" Value="#ffffff"/>
-                                <Setter Property="Foreground" Value="#1A120B"/>
+                                <Setter TargetName="Border" Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
                                 <Setter Property="FontWeight" Value="SemiBold"/>
                                 <Setter TargetName="Border" Property="Effect">
                                     <Setter.Value>
@@ -194,7 +195,7 @@
                             <!-- Track Background -->
                             <Border x:Name="TrackBackground" 
                                     Height="6" 
-                                    Background="#E3DDD7" 
+                                    Background="{DynamicResource BorderBrushKey}" 
                                     CornerRadius="3" 
                                     VerticalAlignment="Center"/>
 
@@ -204,7 +205,7 @@
                                     <RepeatButton Focusable="False" IsHitTestVisible="False">
                                         <RepeatButton.Template>
                                             <ControlTemplate TargetType="RepeatButton">
-                                                <Border Background="#cd6e00" Height="6" CornerRadius="3,0,0,3" VerticalAlignment="Center"/>
+                                                <Border Background="{DynamicResource PrimaryBrush}" Height="6" CornerRadius="3,0,0,3" VerticalAlignment="Center"/>
                                             </ControlTemplate>
                                         </RepeatButton.Template>
                                     </RepeatButton>
@@ -223,8 +224,8 @@
                                         <Thumb.Template>
                                             <ControlTemplate TargetType="Thumb">
                                                 <Border x:Name="ThumbBorder" 
-                                                        Background="#cd6e00" 
-                                                        BorderBrush="#ffffff" 
+                                                        Background="{DynamicResource PrimaryBrush}" 
+                                                        BorderBrush="{DynamicResource CardBackgroundBrush}" 
                                                         BorderThickness="2" 
                                                         CornerRadius="9">
                                                     <Border.Effect>
@@ -233,10 +234,10 @@
                                                 </Border>
                                                 <ControlTemplate.Triggers>
                                                     <Trigger Property="IsMouseOver" Value="True">
-                                                        <Setter TargetName="ThumbBorder" Property="Background" Value="#b56200"/>
+                                                        <Setter TargetName="ThumbBorder" Property="Background" Value="{DynamicResource PrimaryHoverBrush}"/>
                                                     </Trigger>
                                                     <Trigger Property="IsDragging" Value="True">
-                                                        <Setter TargetName="ThumbBorder" Property="Background" Value="#9e5500"/>
+                                                        <Setter TargetName="ThumbBorder" Property="Background" Value="{DynamicResource PrimaryPressedBrush}"/>
                                                     </Trigger>
                                                 </ControlTemplate.Triggers>
                                             </ControlTemplate>
@@ -251,13 +252,13 @@
         </Style>
     </Page.Resources>
 
-    <Grid Background="#FDFCFB">
+    <Grid Background="{DynamicResource BackgroundBrush}">
         <!-- Outer Card Container -->
-        <Border Background="#ffffff" 
+        <Border Background="{DynamicResource CardBackgroundBrush}" 
                 CornerRadius="16" 
                 Margin="24" 
                 Padding="40,32" 
-                BorderBrush="#E3DDD7" 
+                BorderBrush="{DynamicResource BorderBrushKey}" 
                 BorderThickness="1"
                 MaxWidth="480"
                 HorizontalAlignment="Center" 
@@ -269,12 +270,12 @@
                     <TextBlock Text="Game Options"
                                FontSize="26" 
                                FontWeight="Bold" 
-                               Foreground="#1A120B" 
+                               Foreground="{DynamicResource TextPrimaryBrush}" 
                                TextAlignment="Center"/>
 
                     <TextBlock x:Name="SubtitleTextBlock" Text="Selected Mode: Album"
                                FontSize="13" 
-                               Foreground="#716051" 
+                               Foreground="{DynamicResource TextSecondaryBrush}" 
                                TextAlignment="Center" 
                                Margin="0,4,0,0"/>
                 </StackPanel>
@@ -282,7 +283,7 @@
                 <!-- Options Form -->
                 <StackPanel>
                     <!-- Number of Rounds -->
-                    <TextBlock Text="Number of Rounds" FontSize="13" FontWeight="SemiBold" Foreground="#1A120B" Margin="0,0,0,6"/>
+                    <TextBlock Text="Number of Rounds" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,6"/>
                     <Grid Margin="0,0,0,4">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -290,8 +291,8 @@
                         </Grid.ColumnDefinitions>
 
                         <Border Grid.Column="0" 
-                                Background="#ffffff" 
-                                BorderBrush="#d6cfc7" 
+                                Background="{DynamicResource CardBackgroundBrush}" 
+                                BorderBrush="{DynamicResource BorderBrushKey}" 
                                 BorderThickness="1" 
                                 CornerRadius="8" 
                                 Height="40" 
@@ -334,11 +335,11 @@
                             </Button.Template>
                         </Button>
                     </Grid>
-                    <TextBlock x:Name="RoundsRangeTextBlock" Text="Allowed: 1 - 5 rounds" FontSize="11" Foreground="#716051" Margin="0,0,0,16" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="RoundsRangeTextBlock" Text="Allowed: 1 - 5 rounds" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,16" TextWrapping="Wrap"/>
 
                     <!-- Audio Clip Starting Point -->
-                    <TextBlock Text="Clip Starting Point" FontSize="13" FontWeight="SemiBold" Foreground="#1A120B" Margin="0,0,0,6"/>
-                    <Border Background="#E3DDD7" 
+                    <TextBlock Text="Clip Starting Point" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                    <Border Background="{DynamicResource BorderBrushKey}" 
                             CornerRadius="8" 
                             Padding="2" 
                             Margin="0,0,0,16">
@@ -361,8 +362,8 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
 
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Clip Length" FontSize="13" FontWeight="SemiBold" Foreground="#1A120B"/>
-                        <TextBlock Grid.Row="0" Grid.Column="1" x:Name="ClipLengthValueText" Text="4.0s" FontSize="13" FontWeight="SemiBold" Foreground="#cd6e00"/>
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Clip Length" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <TextBlock Grid.Row="0" Grid.Column="1" x:Name="ClipLengthValueText" Text="4.0s" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}"/>
 
                         <Slider Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" 
                                 x:Name="ClipLengthSlider" 
