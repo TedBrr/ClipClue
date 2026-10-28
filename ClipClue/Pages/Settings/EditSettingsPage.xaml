@@ -117,7 +117,7 @@
                             </StackPanel>
                         </CheckBox>
                         <TextBlock Text="Stores audio inside a local database instead of just the filepath" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="22,4,0,0"/>
-                        <TextBlock Text="(More reliable but takes up more disk space)." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="22,4,0,0"/>
+                        <TextBlock Text="(More reliable but uses more disk space)." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="22,4,0,0"/>
                     </StackPanel>
 
                     <!-- Option 3: Similar Option - Default Clip Duration -->

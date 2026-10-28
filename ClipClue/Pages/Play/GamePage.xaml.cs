@@ -197,24 +197,29 @@ namespace ClipClue.Pages.Play
             PlayClip();
         }
 
-        private void PlayClip()
-        {
+        private void PlayClip() {
             if (_currentTrack == null || _isPlaying) return;
 
-            try
-            {
+            try {
                 StopPlayback();
 
-                var blobRecord = _context.TrackBlobs.FirstOrDefault(b => b.TrackId == _currentTrack.Id);
-                if (blobRecord == null || blobRecord.Data == null || blobRecord.Data.Length == 0)
-                {
-                    MessageBox.Show("Track audio data is missing from the database.", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    return;
-                }
+                if (_settingsManager.StoreSongsInDatabase) {
+                    var blobRecord = _context.TrackBlobs.FirstOrDefault(b => b.TrackId == _currentTrack.Id);
+                    if (blobRecord == null || blobRecord.Data == null || blobRecord.Data.Length == 0) {
+                        MessageBox.Show("Track audio data is missing from the database.", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
+                    }
 
-                byte[] decryptedMp3Bytes = AudioSecurityHelper.Decrypt(blobRecord.Data);
-                _audioStream = new MemoryStream(decryptedMp3Bytes);
-                _mp3Reader = new Mp3FileReader(_audioStream);
+                    byte[] decryptedMp3Bytes = AudioSecurityHelper.Decrypt(blobRecord.Data);
+                    _audioStream = new MemoryStream(decryptedMp3Bytes);
+                    _mp3Reader = new Mp3FileReader(_audioStream);
+                } else {
+                    if (string.IsNullOrEmpty(_currentTrack.FilePath) || !File.Exists(_currentTrack.FilePath)) {
+                        MessageBox.Show("Track audio file is missing from disk.", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Warning);
+                        return;
+                    }
+                    _mp3Reader = new Mp3FileReader(_currentTrack.FilePath);
+                }
 
                 TimeSpan totalDuration = _mp3Reader.TotalTime;
 
@@ -240,8 +245,7 @@ namespace ClipClue.Pages.Play
                 PlayClipButton.IsEnabled = false;
                 PlayClipButton.Content = "Playing…";
 
-                _clipTimer = new DispatcherTimer
-                {
+                _clipTimer = new DispatcherTimer {
                     Interval = TimeSpan.FromSeconds(_clipLengthSeconds)
                 };
                 _clipTimer.Tick += (s, args) => {
@@ -251,9 +255,7 @@ namespace ClipClue.Pages.Play
                     PlayClipButton.IsEnabled = true;
                 };
                 _clipTimer.Start();
-            }
-            catch (Exception ex)
-            {
+            } catch (Exception ex) {
                 MessageBox.Show($"Error playing audio: {ex.Message}", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Error);
                 StopPlayback();
             }

@@ -38,6 +38,7 @@ namespace ClipClue {
         public int Id { get; set; }
         public string Title { get; set; } = string.Empty;
         public int? AlbumId { get; set; }
+        public string? FilePath { get; set; }
     }
 
     public class TrackBlob {

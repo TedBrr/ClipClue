@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore;
+using System;
 using System.ComponentModel;
 using System.IO;
 using System.Text.Json;
@@ -6,10 +7,8 @@ using System.Text.Json.Serialization;
 using System.Windows;
 using System.Windows.Media;
 
-namespace ClipClue.Pages.Settings
-{
-    public enum ColourTheme
-    {
+namespace ClipClue.Pages.Settings {
+    public enum ColourTheme {
         ClassicBrown,
         Violet,
         Green,
@@ -17,18 +16,14 @@ namespace ClipClue.Pages.Settings
         Red
     }
 
-    public class SettingsManager : INotifyPropertyChanged
-    {
+    public class SettingsManager : INotifyPropertyChanged {
         private const string FilePath = "AppOptions.json";
 
         private ColourTheme _colourScheme = ColourTheme.ClassicBrown;
-        public ColourTheme ColourScheme
-        {
+        public ColourTheme ColourScheme {
             get => _colourScheme;
-            set
-            {
-                if (_colourScheme != value)
-                {
+            set {
+                if (_colourScheme != value) {
                     _colourScheme = value;
                     OnPropertyChanged(nameof(ColourScheme));
                     ApplyColourScheme();
@@ -37,29 +32,53 @@ namespace ClipClue.Pages.Settings
             }
         }
 
-        private bool _storeSongsInDatabase = false;
-        public bool StoreSongsInDatabase
-        {
+        private bool _storeSongsInDatabase = true;
+        public bool StoreSongsInDatabase {
             get => _storeSongsInDatabase;
-            set
-            {
-                if (_storeSongsInDatabase != value)
-                {
+            set {
+                if (_storeSongsInDatabase != value) {
                     _storeSongsInDatabase = value;
                     OnPropertyChanged(nameof(StoreSongsInDatabase));
                     Save();
+                    WipeDatabase();
                 }
             }
         }
 
+        public static void WipeDatabase() {
+            try {
+                // Clear all records from the database and reset SQLite autoincrement sequences[cite: 4, 13]
+                using (var context = new AppDbContext()) {
+                    context.Database.EnsureCreated();
+                    context.TrackBlobs.RemoveRange(context.TrackBlobs);
+                    context.Tracks.RemoveRange(context.Tracks);
+                    context.Albums.RemoveRange(context.Albums);
+                    context.SaveChanges();
+
+                    // Reset SQLite autoincrement primary key sequences back to 0
+                    context.Database.ExecuteSqlRaw("DELETE FROM sqlite_sequence;");
+
+                    // Reclaim physical disk space and shrink the database file size
+                    context.Database.ExecuteSqlRaw("VACUUM;");
+                }
+
+                // Clear files inside AlbumCovers folder[cite: 13]
+                string coversDir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "AlbumCovers");
+                if (Directory.Exists(coversDir)) {
+                    foreach (var file in Directory.GetFiles(coversDir)) {
+                        try { File.Delete(file); } catch { }
+                    }
+                }
+            } catch (Exception) {
+                // Handle or ignore cleanup errors[cite: 2, 13]
+            }
+        }
+
         private int _clipDuration = 5;
-        public int ClipDuration
-        {
+        public int ClipDuration {
             get => _clipDuration;
-            set
-            {
-                if (_clipDuration != value)
-                {
+            set {
+                if (_clipDuration != value) {
                     _clipDuration = value;
                     OnPropertyChanged(nameof(ClipDuration));
                     Save();
@@ -67,70 +86,54 @@ namespace ClipClue.Pages.Settings
             }
         }
 
-        public SettingsManager()
-        {
+        public SettingsManager() {
             Load();
             ApplyColourScheme();
         }
 
-        public void Load()
-        {
-            try
-            {
-                if (File.Exists(FilePath))
-                {
+        public void Load() {
+            try {
+                if (File.Exists(FilePath)) {
                     string json = File.ReadAllText(FilePath);
-                    var options = JsonSerializer.Deserialize<SettingsData>(json, new JsonSerializerOptions
-                    {
+                    var options = JsonSerializer.Deserialize<SettingsData>(json, new JsonSerializerOptions {
                         Converters = { new JsonStringEnumConverter() }
                     });
 
-                    if (options != null)
-                    {
+                    if (options != null) {
                         _colourScheme = options.ColourScheme;
                         _storeSongsInDatabase = options.StoreSongsInDatabase;
                         _clipDuration = options.ClipDuration;
                     }
                 }
-            }
-            catch (Exception)
-            {
+            } catch (Exception) {
                 // Fallback to default values if the file is missing or corrupted
             }
         }
 
-        public void Save()
-        {
-            try
-            {
-                var options = new SettingsData
-                {
+        public void Save() {
+            try {
+                var options = new SettingsData {
                     ColourScheme = _colourScheme,
                     StoreSongsInDatabase = _storeSongsInDatabase,
                     ClipDuration = _clipDuration
                 };
 
-                string json = JsonSerializer.Serialize(options, new JsonSerializerOptions
-                {
+                string json = JsonSerializer.Serialize(options, new JsonSerializerOptions {
                     WriteIndented = true,
                     Converters = { new JsonStringEnumConverter() }
                 });
 
                 File.WriteAllText(FilePath, json);
-            }
-            catch (Exception)
-            {
+            } catch (Exception) {
                 // Handle or log serialization errors if necessary
             }
         }
 
-        public void ApplyColourScheme()
-        {
+        public void ApplyColourScheme() {
             Color primary, primaryHover, primaryPressed;
             Color bg, cardBg, textPrimary, textSecondary, border, lightBg;
 
-            switch (_colourScheme)
-            {
+            switch (_colourScheme) {
                 case ColourTheme.Violet:
                     primary = (Color)ColorConverter.ConvertFromString("#7c3aed");
                     primaryHover = (Color)ColorConverter.ConvertFromString("#6d28d9");
@@ -206,9 +209,7 @@ namespace ClipClue.Pages.Settings
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 
-    // Data Transfer Object for clean JSON serialization
-    public class SettingsData
-    {
+    public class SettingsData {
         public ColourTheme ColourScheme { get; set; } = ColourTheme.ClassicBrown;
         public bool StoreSongsInDatabase { get; set; } = false;
         public int ClipDuration { get; set; } = 5;

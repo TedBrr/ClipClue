@@ -112,7 +112,15 @@ namespace ClipClue.Pages {
 
             if (dlg.ShowDialog() == true) {
                 foreach (string filePath in dlg.FileNames) {
-                    byte[] rawTrackData = File.ReadAllBytes(filePath);
+                    string? savedFilePath = null;
+                    byte[]? encryptedTrackData = null;
+
+                    if (_settingsManager.StoreSongsInDatabase) {
+                        byte[] rawTrackData = File.ReadAllBytes(filePath);
+                        encryptedTrackData = AudioSecurityHelper.Encrypt(rawTrackData);
+                    } else {
+                        savedFilePath = filePath; // Store the original file path on disk directly
+                    }
 
                     var (metaTitle, metaAlbum, metaCover) = ExtractMp3Metadata(filePath);
 
@@ -161,14 +169,13 @@ namespace ClipClue.Pages {
                         }
                     }
 
-                    // Encrypt the raw bytes before database insertion
-                    byte[] encryptedTrackData = AudioSecurityHelper.Encrypt(rawTrackData);
-
-                    var newTrack = new Track { Title = uniqueTitle, AlbumId = albumId };
-                    var newBlob = new TrackBlob { Track = newTrack, Data = encryptedTrackData };
-
+                    var newTrack = new Track { Title = uniqueTitle, AlbumId = albumId, FilePath = savedFilePath };
                     _context.Tracks.Add(newTrack);
-                    _context.TrackBlobs.Add(newBlob);
+
+                    if (_settingsManager.StoreSongsInDatabase && encryptedTrackData != null) {
+                        var newBlob = new TrackBlob { Track = newTrack, Data = encryptedTrackData };
+                        _context.TrackBlobs.Add(newBlob);
+                    }
                 }
 
                 _context.SaveChanges();
@@ -217,17 +224,25 @@ namespace ClipClue.Pages {
                         // Stop any ongoing playback before replacing the file
                         StopPlayback();
 
-                        // Read and encrypt the new MP3 file bytes
-                        byte[] rawTrackData = File.ReadAllBytes(dlg.FileName);
-                        byte[] encryptedTrackData = AudioSecurityHelper.Encrypt(rawTrackData);
-
-                        // Find existing blob using TrackId or create a new one if it doesn't exist
                         var blobRecord = _context.TrackBlobs.FirstOrDefault(b => b.TrackId == track.Id);
-                        if (blobRecord != null) {
-                            blobRecord.Data = encryptedTrackData;
+
+                        if (_settingsManager.StoreSongsInDatabase) {
+                            byte[] rawTrackData = File.ReadAllBytes(dlg.FileName);
+                            byte[] encryptedTrackData = AudioSecurityHelper.Encrypt(rawTrackData);
+
+                            if (blobRecord != null) {
+                                blobRecord.Data = encryptedTrackData;
+                            } else {
+                                var newBlob = new TrackBlob { TrackId = track.Id, Data = encryptedTrackData };
+                                _context.TrackBlobs.Add(newBlob);
+                            }
+                            track.FilePath = null;
                         } else {
-                            var newBlob = new TrackBlob { TrackId = track.Id, Data = encryptedTrackData };
-                            _context.TrackBlobs.Add(newBlob);
+                            if (blobRecord != null) {
+                                _context.TrackBlobs.Remove(blobRecord);
+                            }
+
+                            track.FilePath = dlg.FileName;
                         }
 
                         _context.SaveChanges();
@@ -331,22 +346,25 @@ namespace ClipClue.Pages {
         private void PlayTrack_Click(object sender, RoutedEventArgs e) {
             if (sender is Button btn && btn.DataContext is Track track) {
                 try {
-                    // Stop any currently playing media
                     StopPlayback();
 
-                    // Fetch track audio blob from blob database using TrackId
-                    var blobRecord = _context.TrackBlobs.FirstOrDefault(b => b.TrackId == track.Id);
-                    if (blobRecord == null || blobRecord.Data == null || blobRecord.Data.Length == 0) {
-                        MessageBox.Show("Track audio data is missing from the database.", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Warning);
-                        return;
+                    if (_settingsManager.StoreSongsInDatabase) {
+                        var blobRecord = _context.TrackBlobs.FirstOrDefault(b => b.TrackId == track.Id);
+                        if (blobRecord == null || blobRecord.Data == null || blobRecord.Data.Length == 0) {
+                            MessageBox.Show("Track audio data is missing from the database.", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Warning);
+                            return;
+                        }
+
+                        byte[] decryptedMp3Bytes = AudioSecurityHelper.Decrypt(blobRecord.Data);
+                        _audioStream = new MemoryStream(decryptedMp3Bytes);
+                        _mp3Reader = new Mp3FileReader(_audioStream);
+                    } else {
+                        if (string.IsNullOrEmpty(track.FilePath) || !File.Exists(track.FilePath)) {
+                            MessageBox.Show("Track audio file is missing from disk.", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Warning);
+                            return;
+                        }
+                        _mp3Reader = new Mp3FileReader(track.FilePath);
                     }
-
-                    // Decrypt the encrypted bytes back into playable MP3 bytes safely inside RAM
-                    byte[] decryptedMp3Bytes = AudioSecurityHelper.Decrypt(blobRecord.Data);
-
-                    // Stream directly from the decrypted memory byte array (No temp files on disk)
-                    _audioStream = new MemoryStream(decryptedMp3Bytes);
-                    _mp3Reader = new Mp3FileReader(_audioStream);
 
                     // Calculate middle point, then back up 2.5 seconds to center the 5-second clip
                     TimeSpan totalDuration = _mp3Reader.TotalTime;
