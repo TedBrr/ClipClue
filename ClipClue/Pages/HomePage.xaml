@@ -67,6 +67,15 @@
     </Page.Resources>
 
     <Grid Background="{DynamicResource BackgroundBrush}">
+        <!-- Settings Button in Top-Left Corner -->
+        <Button Content="🔧  Settings" 
+                Click="EditSettingsButton_Click"
+                HorizontalAlignment="Left" 
+                VerticalAlignment="Top" 
+                Margin="24"
+                Height="40"
+                Style="{StaticResource OutlineButtonStyle}"/>
+
         <!-- Outer Card Container -->
         <Border Background="{DynamicResource CardBackgroundBrush}" 
                 CornerRadius="16" 
@@ -114,12 +123,6 @@
 
                     <Button Content="💿  Edit Albums" 
                             Click="EditAlbumsButton_Click" 
-                            Height="48" 
-                            Margin="0,16,0,0"
-                            Style="{StaticResource OutlineButtonStyle}"/>
-
-                    <Button Content="🔧  Settings" 
-                            Click="EditSettingsButton_Click"
                             Height="48" 
                             Margin="0,16,0,0"
                             Style="{StaticResource OutlineButtonStyle}"/>
