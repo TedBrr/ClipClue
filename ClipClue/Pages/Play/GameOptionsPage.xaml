@@ -368,7 +368,7 @@
                         <Slider Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" 
                                 x:Name="ClipLengthSlider" 
                                 Style="{StaticResource ModernSliderStyle}"
-                                Minimum="0.5" Maximum="5.0" Value="4.0" TickFrequency="0.5" IsSnapToTickEnabled="True"
+                                Minimum="0.5" Maximum="10.0" Value="4.0" TickFrequency="0.5" IsSnapToTickEnabled="True"
                                 IsMoveToPointEnabled="True"
                                 ValueChanged="ClipLengthSlider_ValueChanged"
                                 Margin="0,8,0,0"/>
