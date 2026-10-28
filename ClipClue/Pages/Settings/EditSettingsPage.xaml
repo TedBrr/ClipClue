@@ -113,10 +113,11 @@
                         <CheckBox x:Name="StoreSongsCheckBox" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalContentAlignment="Center" Cursor="Hand">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="Store songs in local database" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
-                                <TextBlock Text=" (requires restart)" FontSize="12" Foreground="{DynamicResource PrimaryBrush}" FontStyle="Italic" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                                <TextBlock Text=" (requires database wipe)" FontSize="12" Foreground="{DynamicResource PrimaryBrush}" FontStyle="Italic" VerticalAlignment="Center" Margin="4,0,0,0"/>
                             </StackPanel>
                         </CheckBox>
-                        <TextBlock Text="Caches imported audio metadata locally for faster game startup." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="22,4,0,0"/>
+                        <TextBlock Text="Stores audio inside a local database instead of just the filepath" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="22,4,0,0"/>
+                        <TextBlock Text="(More reliable but takes up more disk space)." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="22,4,0,0"/>
                     </StackPanel>
 
                     <!-- Option 3: Similar Option - Default Clip Duration -->
