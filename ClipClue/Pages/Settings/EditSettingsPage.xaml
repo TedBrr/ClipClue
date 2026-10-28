@@ -113,7 +113,7 @@
                         <CheckBox x:Name="StoreSongsCheckBox" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalContentAlignment="Center" Cursor="Hand">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="Store songs in local database" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
-                                <TextBlock Text=" (may require you to select song sources again)" FontSize="12" Foreground="{DynamicResource PrimaryBrush}" FontStyle="Italic" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                                <TextBlock Text=" (requires database wipe)" FontSize="12" Foreground="{DynamicResource PrimaryBrush}" FontStyle="Italic" VerticalAlignment="Center" Margin="4,0,0,0"/>
                             </StackPanel>
                         </CheckBox>
                         <TextBlock Text="Stores audio inside a local database instead of just the filepath" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="22,4,0,0"/>
