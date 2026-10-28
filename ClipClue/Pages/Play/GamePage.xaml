@@ -12,7 +12,9 @@
       PreviewKeyDown="Page_PreviewKeyDown">
 
     <Page.CommandBindings>
-        <CommandBinding Command="NavigationCommands.BrowseBack" CanExecute="BrowseBack_CanExecute" />
+        <CommandBinding Command="NavigationCommands.BrowseBack" 
+                    CanExecute="BrowseBack_CanExecute" 
+                    Executed="BrowseBack_Executed" />
     </Page.CommandBindings>
 
     <Page.Resources>

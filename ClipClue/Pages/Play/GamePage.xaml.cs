@@ -28,6 +28,7 @@ namespace ClipClue.Pages.Play {
         private int _score = 0;
         private bool _hasGuessedThisRound = false;
         private bool _isPlaying = false;
+        private KeyGesture? _backspaceGesture; // Field to store the backspace gesture
 
         // NAudio
         private WaveOut? _waveOut;
@@ -47,14 +48,31 @@ namespace ClipClue.Pages.Play {
             UpdateProgressUI();
         }
 
-        private void Page_Loaded(object sender, RoutedEventArgs e) {
-            try {
+        private void Page_Loaded(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                // Remove Backspace gesture from NavigationCommands.BrowseBack so WPF never triggers navigation with it
+                foreach (var gesture in NavigationCommands.BrowseBack.InputGestures)
+                {
+                    if (gesture is KeyGesture kg && kg.Key == Key.Back && kg.Modifiers == ModifierKeys.None)
+                    {
+                        _backspaceGesture = kg;
+                        break;
+                    }
+                }
+                if (_backspaceGesture != null)
+                {
+                    NavigationCommands.BrowseBack.InputGestures.Remove(_backspaceGesture);
+                }
+
                 _context.Database.EnsureCreated();
                 _context.Tracks.Load();
                 _context.Albums.Load();
 
                 _allTracks = _context.Tracks.Local.ToList();
-                if (_allTracks.Count == 0) {
+                if (_allTracks.Count == 0)
+                {
                     MessageBox.Show("No tracks found in the database. Please add some tracks first.", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Warning);
                     NavigationService?.GoBack();
                     return;
@@ -62,7 +80,9 @@ namespace ClipClue.Pages.Play {
 
                 BuildSuggestionList();
                 StartNextRound();
-            } catch (Exception ex) {
+            }
+            catch (Exception ex)
+            {
                 MessageBox.Show($"Failed to load game data: {ex.Message}", "ClipClue", MessageBoxButton.OK, MessageBoxImage.Error);
                 NavigationService?.GoBack();
             }
@@ -329,23 +349,42 @@ namespace ClipClue.Pages.Play {
             }
         }
 
-        private void Page_PreviewKeyDown(object sender, KeyEventArgs e) {
+        private void Page_PreviewKeyDown(object sender, KeyEventArgs e)
+        {
+            // Block Backspace entirely unless typing inside an active TextBox
+            if (e.Key == Key.Back && !(Keyboard.FocusedElement is TextBox))
+            {
+                e.Handled = true;
+                return;
+            }
+
             // Global shortcuts when overlays are active
-            if (RevealOverlay.Visibility == Visibility.Visible) {
-                if (e.Key == Key.Enter || e.Key == Key.Space) {
+            if (RevealOverlay.Visibility == Visibility.Visible)
+            {
+                if (e.Key == Key.Enter || e.Key == Key.Space)
+                {
                     NextButton_Click(sender, e);
                     e.Handled = true;
                 }
-            } else if (GameOverOverlay.Visibility == Visibility.Visible) {
-                if (e.Key == Key.Enter) {
+            }
+            else if (GameOverOverlay.Visibility == Visibility.Visible)
+            {
+                if (e.Key == Key.Enter)
+                {
                     BackToOptions_Click(sender, e);
                     e.Handled = true;
                 }
             }
         }
 
-        private void BrowseBack_CanExecute(object sender, CanExecuteRoutedEventArgs e) {
-            e.CanExecute = false; // Disables backspace / Alt+Left page navigation
+        private void BrowseBack_CanExecute(object sender, CanExecuteRoutedEventArgs e)
+        {
+            e.CanExecute = false;
+            e.Handled = true;
+        }
+
+        private void BrowseBack_Executed(object sender, ExecutedRoutedEventArgs e)
+        {
             e.Handled = true;
         }
 
@@ -460,12 +499,21 @@ namespace ClipClue.Pages.Play {
             }
         }
 
-        private void Page_Unloaded(object sender, RoutedEventArgs e) {
+        private void Page_Unloaded(object sender, RoutedEventArgs e)
+        {
             StopPlayback();
-            try {
+            try
+            {
+                // Restore Backspace gesture when leaving this page
+                if (_backspaceGesture != null && !NavigationCommands.BrowseBack.InputGestures.Contains(_backspaceGesture))
+                {
+                    NavigationCommands.BrowseBack.InputGestures.Add(_backspaceGesture);
+                }
+
                 _context?.ChangeTracker.Clear();
                 _context?.Dispose();
-            } catch { }
+            }
+            catch { }
             _context = null!;
         }
     }
