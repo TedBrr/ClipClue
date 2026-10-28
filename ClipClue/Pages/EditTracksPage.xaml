@@ -12,7 +12,7 @@
     <Page.Resources>
         <!-- Primary Accent Button -->
         <Style x:Key="PrimaryButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="#cd6e00"/>
+            <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontSize" Value="13"/>
@@ -27,10 +27,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#b56200"/>
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource PrimaryHoverBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#9e5500"/>
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource PrimaryPressedBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -40,9 +40,9 @@
 
         <!-- Secondary / Outline Button -->
         <Style x:Key="OutlineButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="#ffffff"/>
-            <Setter Property="Foreground" Value="#716051"/>
-            <Setter Property="BorderBrush" Value="#E3DDD7"/>
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushKey}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="FontWeight" Value="Medium"/>
             <Setter Property="FontSize" Value="13"/>
@@ -56,8 +56,8 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#FDFCFB"/>
-                                <Setter TargetName="border" Property="BorderBrush" Value="#d6cfc7"/>
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource BackgroundBrush}"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource BorderBrushKey}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -94,14 +94,14 @@
         </Style>
     </Page.Resources>
 
-    <Grid Background="#FDFCFB">
+    <Grid Background="{DynamicResource BackgroundBrush}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
         <!-- HEADER BAR -->
-        <Border Grid.Row="0" Background="#ffffff" BorderBrush="#E3DDD7" BorderThickness="0,0,0,1" Padding="24,16">
+        <Border Grid.Row="0" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushKey}" BorderThickness="0,0,0,1" Padding="24,16">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -112,18 +112,18 @@
 
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="Edit Tracks" FontSize="20" FontWeight="Bold" Foreground="#1A120B"/>
-                        <Border Background="#F1EDE9" CornerRadius="10" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
-                            <TextBlock x:Name="TrackCountText" Text="0 Tracks" FontSize="11" FontWeight="SemiBold" Foreground="#cd6e00"/>
+                        <TextBlock Text="Edit Tracks" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <Border Background="{DynamicResource LightBackgroundBrush}" CornerRadius="10" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="TrackCountText" Text="0 Tracks" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}"/>
                         </Border>
                     </StackPanel>
-                    <TextBlock Text="Add, delete and preview tracks, update their name and album." FontSize="12" Foreground="#716051" Margin="0,2,0,0"/>
+                    <TextBlock Text="Add, delete and preview tracks, update their name and album." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0"/>
                 </StackPanel>
             </Grid>
         </Border>
 
         <!-- MAIN CONTENT AREA -->
-        <Border Grid.Row="1" Background="#ffffff" CornerRadius="12" BorderBrush="#E3DDD7" BorderThickness="1" Margin="24" Padding="24">
+        <Border Grid.Row="1" Background="{DynamicResource CardBackgroundBrush}" CornerRadius="12" BorderBrush="{DynamicResource BorderBrushKey}" BorderThickness="1" Margin="24" Padding="24">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -138,14 +138,14 @@
                     </Grid.ColumnDefinitions>
 
                     <!-- Search Box -->
-                    <Border Grid.Column="0" Background="#FDFCFB" BorderBrush="#E3DDD7" BorderThickness="1" CornerRadius="8" Padding="10,6" Width="360" HorizontalAlignment="Left">
+                    <Border Grid.Column="0" Background="{DynamicResource BackgroundBrush}" BorderBrush="{DynamicResource BorderBrushKey}" BorderThickness="1" CornerRadius="8" Padding="10,6" Width="360" HorizontalAlignment="Left">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
 
-                            <TextBlock Grid.Column="0" Text="🔍 Search tracks or albums..." Foreground="#716051" VerticalAlignment="Center" IsHitTestVisible="False" Margin="4,0,4,0">
+                            <TextBlock Grid.Column="0" Text="🔍 Search tracks or albums..." Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" IsHitTestVisible="False" Margin="4,0,4,0">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Visibility" Value="Collapsed"/>
@@ -158,10 +158,10 @@
                                 </TextBlock.Style>
                             </TextBlock>
 
-                            <TextBox x:Name="SearchTextBox" Grid.Column="0" TextChanged="SearchTextBox_TextChanged" Background="Transparent" BorderBrush="Transparent" BorderThickness="0" VerticalAlignment="Center" FontSize="13" Foreground="#1A120B"/>
+                            <TextBox x:Name="SearchTextBox" Grid.Column="0" TextChanged="SearchTextBox_TextChanged" Background="Transparent" BorderBrush="Transparent" BorderThickness="0" VerticalAlignment="Center" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}"/>
 
                             <!-- Clear Button -->
-                            <Button x:Name="ClearSearchButton" Grid.Column="1" Content="✕" Click="ClearSearchButton_Click" Width="20" Height="20" Background="Transparent" BorderBrush="Transparent" Foreground="#716051" Cursor="Hand" Visibility="Collapsed" VerticalAlignment="Center"/>
+                            <Button x:Name="ClearSearchButton" Grid.Column="1" Content="✕" Click="ClearSearchButton_Click" Width="20" Height="20" Background="Transparent" BorderBrush="Transparent" Foreground="{DynamicResource TextSecondaryBrush}" Cursor="Hand" Visibility="Collapsed" VerticalAlignment="Center"/>
                         </Grid>
                     </Border>
 
@@ -174,7 +174,7 @@
                     <ItemsControl x:Name="TracksItemsControl">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="#FDFCFB" BorderBrush="#E3DDD7" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,8,8">
+                                <Border Background="{DynamicResource BackgroundBrush}" BorderBrush="{DynamicResource BorderBrushKey}" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,8,8">
                                     <Grid>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>
@@ -184,19 +184,19 @@
 
                                         <!-- Track Title Field -->
                                         <StackPanel Grid.Column="0" Margin="0,0,16,0" VerticalAlignment="Center">
-                                            <TextBlock Text="SONG TITLE" FontSize="10" FontWeight="Bold" Foreground="#716051" Margin="0,0,0,4"/>
-                                            <TextBox Text="{Binding Title, UpdateSourceTrigger=LostFocus}" LostFocus="TrackTitle_LostFocus" FontSize="13" Foreground="#1A120B" Padding="10,6" Background="#ffffff" BorderBrush="#E3DDD7" BorderThickness="1"/>
+                                            <TextBlock Text="SONG TITLE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                                            <TextBox Text="{Binding Title, UpdateSourceTrigger=LostFocus}" LostFocus="TrackTitle_LostFocus" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" Padding="10,6" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource BorderBrushKey}" BorderThickness="1"/>
                                         </StackPanel>
 
                                         <!-- Album Selection Field -->
                                         <StackPanel Grid.Column="1" Margin="0,0,16,0" VerticalAlignment="Center">
-                                            <TextBlock Text="ALBUM" FontSize="10" FontWeight="Bold" Foreground="#716051" Margin="0,0,0,4"/>
+                                            <TextBlock Text="ALBUM" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4"/>
                                             <ComboBox SelectedValue="{Binding AlbumId, UpdateSourceTrigger=PropertyChanged}"
                                                       SelectedValuePath="Id"
                                                       DisplayMemberPath="Title"
                                                       ItemsSource="{Binding AlbumsList, RelativeSource={RelativeSource AncestorType={x:Type local:EditTracksPage}}}"
                                                       SelectionChanged="AlbumComboBox_SelectionChanged"
-                                                      FontSize="13" Padding="10,5" Background="#ffffff"/>
+                                                      FontSize="13" Padding="10,5" Background="{DynamicResource CardBackgroundBrush}"/>
                                         </StackPanel>
 
                                         <!-- Custom Action Buttons -->

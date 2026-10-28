@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using ClipClue.Pages.Settings;
+using Microsoft.EntityFrameworkCore;
 using NAudio.Wave;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -32,8 +33,12 @@ namespace ClipClue.Pages {
             }
         }
 
-        public EditTracksPage() {
+        private SettingsManager _settingsManager;
+        public EditTracksPage() : this(new SettingsManager()) { }
+
+        public EditTracksPage(SettingsManager settingsManager) {
             InitializeComponent();
+            _settingsManager = settingsManager;
             this.DataContext = this;
 
             // Load database and data when the page is instantiated

@@ -11,7 +11,7 @@
     <Page.Resources>
         <!-- Primary Accent Button Style -->
         <Style x:Key="PrimaryButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="#cd6e00"/>
+            <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
             <Setter Property="Foreground" Value="White"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontSize" Value="14"/>
@@ -26,14 +26,14 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#b56200"/>
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource PrimaryHoverBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#9e5500"/>
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource PrimaryPressedBrush}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="border" Property="Background" Value="#F1EDE9"/>
-                                <Setter Property="Foreground" Value="#716051"/>
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource LightBackgroundBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -43,9 +43,9 @@
 
         <!-- Secondary / Outline Button Style -->
         <Style x:Key="OutlineButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="#ffffff"/>
-            <Setter Property="Foreground" Value="#1A120B"/>
-            <Setter Property="BorderBrush" Value="#E3DDD7"/>
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrushKey}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="FontWeight" Value="Medium"/>
             <Setter Property="FontSize" Value="14"/>
@@ -59,11 +59,11 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#FDFCFB"/>
-                                <Setter TargetName="border" Property="BorderBrush" Value="#d6cfc7"/>
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource BackgroundBrush}"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="{DynamicResource BorderBrushKey}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="border" Property="Background" Value="#F1EDE9"/>
+                                <Setter TargetName="border" Property="Background" Value="{DynamicResource LightBackgroundBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -72,9 +72,9 @@
         </Style>
     </Page.Resources>
 
-    <Grid Background="#FDFCFB">
+    <Grid Background="{DynamicResource BackgroundBrush}">
         <!-- Main Centered Card Container -->
-        <Border Background="#ffffff" CornerRadius="16" BorderBrush="#E3DDD7" BorderThickness="1" Padding="40" 
+        <Border Background="{DynamicResource CardBackgroundBrush}" CornerRadius="16" BorderBrush="{DynamicResource BorderBrushKey}" BorderThickness="1" Padding="40" 
                 MaxWidth="580" MaxHeight="640" HorizontalAlignment="Center" VerticalAlignment="Center">
             <Border.Effect>
                 <DropShadowEffect Color="#716051" Direction="270" ShadowDepth="4" BlurRadius="16" Opacity="0.06"/>
@@ -89,7 +89,7 @@
 
                 <!-- Header Section -->
                 <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,0,0,28">
-                    <TextBlock Text="🔧 Settings" FontSize="26" FontWeight="Bold" Foreground="#1A120B" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                    <TextBlock Text="🔧 Settings" FontSize="26" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,6"/>
                 </StackPanel>
 
                 <!-- Settings Options Form -->
@@ -97,9 +97,9 @@
 
                     <!-- Option 1: Colour Scheme (Dropdown) -->
                     <StackPanel Margin="0,0,0,20">
-                        <TextBlock Text="Colour Scheme" FontSize="14" FontWeight="SemiBold" Foreground="#1A120B" Margin="0,0,0,6"/>
-                        <TextBlock Text="Choose the visual appearance of the application." FontSize="12" Foreground="#716051" Margin="0,0,0,8"/>
-                        <ComboBox x:Name="ColourSchemeComboBox" FontSize="14" Padding="10,8" Background="#FDFCFB" BorderBrush="#d6cfc7">
+                        <TextBlock Text="Colour Scheme" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                        <TextBlock Text="Choose the visual appearance of the application." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                        <ComboBox x:Name="ColourSchemeComboBox" FontSize="14" Padding="10,8" Background="{DynamicResource BackgroundBrush}" BorderBrush="{DynamicResource BorderBrushKey}">
                             <ComboBoxItem Content="Classic Brown (Default)" IsSelected="True"/>
                             <ComboBoxItem Content="Violet"/>
                             <ComboBoxItem Content="Green"/>
@@ -110,20 +110,20 @@
 
                     <!-- Option 2: Store Songs in Database (Tickbox with requires restart) -->
                     <StackPanel Margin="0,0,0,20">
-                        <CheckBox x:Name="StoreSongsCheckBox" FontSize="14" FontWeight="SemiBold" Foreground="#1A120B" VerticalContentAlignment="Center" Cursor="Hand">
+                        <CheckBox x:Name="StoreSongsCheckBox" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalContentAlignment="Center" Cursor="Hand">
                             <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="Store songs in local database" FontWeight="SemiBold" Foreground="#1A120B" VerticalAlignment="Center"/>
-                                <TextBlock Text=" (requires restart)" FontSize="12" Foreground="#cd6e00" FontStyle="Italic" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                                <TextBlock Text="Store songs in local database" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                <TextBlock Text=" (requires restart)" FontSize="12" Foreground="{DynamicResource PrimaryBrush}" FontStyle="Italic" VerticalAlignment="Center" Margin="4,0,0,0"/>
                             </StackPanel>
                         </CheckBox>
-                        <TextBlock Text="Caches imported audio metadata locally for faster game startup." FontSize="12" Foreground="#716051" Margin="22,4,0,0"/>
+                        <TextBlock Text="Caches imported audio metadata locally for faster game startup." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="22,4,0,0"/>
                     </StackPanel>
 
                     <!-- Option 3: Similar Option - Default Clip Duration -->
                     <StackPanel Margin="0,0,0,10">
-                        <TextBlock Text="Default Clip Preview Duration" FontSize="14" FontWeight="SemiBold" Foreground="#1A120B" Margin="0,0,0,6"/>
-                        <TextBlock Text="Set the standard audio snippet length for gameplay rounds." FontSize="12" Foreground="#716051" Margin="0,0,0,8"/>
-                        <ComboBox x:Name="ClipDurationComboBox" FontSize="14" Padding="10,8" Background="#FDFCFB" BorderBrush="#d6cfc7">
+                        <TextBlock Text="Default Clip Preview Duration" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,6"/>
+                        <TextBlock Text="Set the standard audio snippet length for gameplay rounds." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,8"/>
+                        <ComboBox x:Name="ClipDurationComboBox" FontSize="14" Padding="10,8" Background="{DynamicResource BackgroundBrush}" BorderBrush="{DynamicResource BorderBrushKey}">
                             <ComboBoxItem Content="1 Second"/>
                             <ComboBoxItem Content="2 Seconds"/>
                             <ComboBoxItem Content="3 Seconds"/>

@@ -3,7 +3,16 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:ClipClue"
              StartupUri="MainWindow.xaml">
+    
     <Application.Resources>
-         
+        <SolidColorBrush x:Key="PrimaryBrush" Color="#cd6e00"/>
+        <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#b56200"/>
+        <SolidColorBrush x:Key="PrimaryPressedBrush" Color="#9e5500"/>
+        <SolidColorBrush x:Key="BackgroundBrush" Color="#FDFCFB"/>
+        <SolidColorBrush x:Key="CardBackgroundBrush" Color="#ffffff"/>
+        <SolidColorBrush x:Key="TextPrimaryBrush" Color="#1A120B"/>
+        <SolidColorBrush x:Key="TextSecondaryBrush" Color="#716051"/>
+        <SolidColorBrush x:Key="BorderBrushKey" Color="#E3DDD7"/>
+        <SolidColorBrush x:Key="LightBackgroundBrush" Color="#F1EDE9"/>
     </Application.Resources>
 </Application>

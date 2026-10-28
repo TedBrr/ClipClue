@@ -1,4 +1,6 @@
-﻿using System;
+﻿using ClipClue.Pages.Settings;
+using Microsoft.EntityFrameworkCore;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -9,7 +11,6 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using Microsoft.EntityFrameworkCore;
 
 namespace ClipClue.Pages {
     public partial class EditAlbumsPage : Page, INotifyPropertyChanged {
@@ -27,8 +28,14 @@ namespace ClipClue.Pages {
             }
         }
 
-        public EditAlbumsPage() {
+        private SettingsManager _settingsManager;
+
+        public EditAlbumsPage() : this(new SettingsManager()) { }
+
+        public EditAlbumsPage(SettingsManager settingsManager)
+        {
             InitializeComponent();
+            _settingsManager = settingsManager;
             this.DataContext = this;
             LoadData();
         }

@@ -1,4 +1,5 @@
-﻿using System.Windows;
+﻿using ClipClue.Pages.Settings;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Navigation;
 
@@ -6,8 +7,11 @@ namespace ClipClue.Pages.Play {
     public partial class PlayPage : Page {
         private AppDbContext _context = new();
         private bool _hasTracks;
+        private SettingsManager _settingsManager;
+        public PlayPage() : this(new SettingsManager()) { }
 
-        public PlayPage() {
+        public PlayPage(SettingsManager settingsManager) {
+            _settingsManager = settingsManager;
             InitializeComponent();
         }
 
