@@ -1,0 +1,156 @@
+﻿<Page x:Class="ClipClue.Pages.Settings.EditSettingsPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:ClipClue.Pages.Settings"
+      mc:Ignorable="d" 
+      d:DesignHeight="720" d:DesignWidth="1100"
+      Title="EditSettingsPage">
+
+    <Page.Resources>
+        <!-- Primary Accent Button Style -->
+        <Style x:Key="PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#cd6e00"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#b56200"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#9e5500"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="border" Property="Background" Value="#F1EDE9"/>
+                                <Setter Property="Foreground" Value="#716051"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Secondary / Outline Button Style -->
+        <Style x:Key="OutlineButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#ffffff"/>
+            <Setter Property="Foreground" Value="#1A120B"/>
+            <Setter Property="BorderBrush" Value="#E3DDD7"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Padding" Value="16,10"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="border" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="10" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#FDFCFB"/>
+                                <Setter TargetName="border" Property="BorderBrush" Value="#d6cfc7"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="border" Property="Background" Value="#F1EDE9"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Page.Resources>
+
+    <Grid Background="#FDFCFB">
+        <!-- Main Centered Card Container -->
+        <Border Background="#ffffff" CornerRadius="16" BorderBrush="#E3DDD7" BorderThickness="1" Padding="40" 
+                MaxWidth="580" MaxHeight="640" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Border.Effect>
+                <DropShadowEffect Color="#716051" Direction="270" ShadowDepth="4" BlurRadius="16" Opacity="0.06"/>
+            </Border.Effect>
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Header Section -->
+                <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,0,0,28">
+                    <TextBlock Text="🔧 Settings" FontSize="26" FontWeight="Bold" Foreground="#1A120B" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+                </StackPanel>
+
+                <!-- Settings Options Form -->
+                <StackPanel Grid.Row="1" Margin="0,0,0,24">
+
+                    <!-- Option 1: Colour Scheme (Dropdown) -->
+                    <StackPanel Margin="0,0,0,20">
+                        <TextBlock Text="Colour Scheme" FontSize="14" FontWeight="SemiBold" Foreground="#1A120B" Margin="0,0,0,6"/>
+                        <TextBlock Text="Choose the visual appearance of the application." FontSize="12" Foreground="#716051" Margin="0,0,0,8"/>
+                        <ComboBox x:Name="ColourSchemeComboBox" FontSize="14" Padding="10,8" Background="#FDFCFB" BorderBrush="#d6cfc7">
+                            <ComboBoxItem Content="Classic Brown (Default)" IsSelected="True"/>
+                            <ComboBoxItem Content="Violet"/>
+                            <ComboBoxItem Content="Green"/>
+                            <ComboBoxItem Content="Blue"/>
+                            <ComboBoxItem Content="Red"/>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <!-- Option 2: Store Songs in Database (Tickbox with requires restart) -->
+                    <StackPanel Margin="0,0,0,20">
+                        <CheckBox x:Name="StoreSongsCheckBox" FontSize="14" FontWeight="SemiBold" Foreground="#1A120B" VerticalContentAlignment="Center" Cursor="Hand">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Store songs in local database" FontWeight="SemiBold" Foreground="#1A120B" VerticalAlignment="Center"/>
+                                <TextBlock Text=" (requires restart)" FontSize="12" Foreground="#cd6e00" FontStyle="Italic" VerticalAlignment="Center" Margin="4,0,0,0"/>
+                            </StackPanel>
+                        </CheckBox>
+                        <TextBlock Text="Caches imported audio metadata locally for faster game startup." FontSize="12" Foreground="#716051" Margin="22,4,0,0"/>
+                    </StackPanel>
+
+                    <!-- Option 3: Similar Option - Default Clip Duration -->
+                    <StackPanel Margin="0,0,0,10">
+                        <TextBlock Text="Default Clip Preview Duration" FontSize="14" FontWeight="SemiBold" Foreground="#1A120B" Margin="0,0,0,6"/>
+                        <TextBlock Text="Set the standard audio snippet length for gameplay rounds." FontSize="12" Foreground="#716051" Margin="0,0,0,8"/>
+                        <ComboBox x:Name="ClipDurationComboBox" FontSize="14" Padding="10,8" Background="#FDFCFB" BorderBrush="#d6cfc7">
+                            <ComboBoxItem Content="1 Second"/>
+                            <ComboBoxItem Content="2 Seconds"/>
+                            <ComboBoxItem Content="3 Seconds"/>
+                            <ComboBoxItem Content="4 Seconds"/>
+                            <ComboBoxItem Content="5 Seconds" IsSelected="True"/>
+                            <ComboBoxItem Content="6 Seconds"/>
+                            <ComboBoxItem Content="7 Seconds"/>
+                            <ComboBoxItem Content="8 Seconds"/>
+                            <ComboBoxItem Content="9 Seconds"/>
+                            <ComboBoxItem Content="10 Seconds"/>
+                        </ComboBox>
+                    </StackPanel>
+
+                </StackPanel>
+
+                <!-- Footer Action Buttons -->
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Button Grid.Column="0" Content="Cancel" Click="CancelButton_Click" Style="{StaticResource OutlineButtonStyle}" Height="42"/>
+                    <Button Grid.Column="2" Content="Save Changes" Click="SaveButton_Click" Style="{StaticResource PrimaryButtonStyle}" Height="42"/>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

@@ -118,6 +118,12 @@
                             Margin="0,16,0,0"
                             Style="{StaticResource OutlineButtonStyle}"/>
 
+                    <Button Content="🔧  Settings" 
+                            Click="EditSettingsButton_Click"
+                            Height="48" 
+                            Margin="0,16,0,0"
+                            Style="{StaticResource OutlineButtonStyle}"/>
+
                     <Button Content="❌  Quit" 
                             Click="QuitButton_Click" 
                             Height="48" 
