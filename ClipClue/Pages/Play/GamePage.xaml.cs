@@ -305,7 +305,7 @@ namespace ClipClue.Pages.Play
             }
 
             var matches = _allSuggestionStrings
-                .Where(s => s.Contains(query, StringComparison.OrdinalIgnoreCase))
+                .Where(s => IsMatch(s, query))
                 .Take(8)
                 .ToList();
 
@@ -319,29 +319,67 @@ namespace ClipClue.Pages.Play
                 SuggestionsBorder.Visibility = Visibility.Collapsed;
             }
 
-            // Enable submit if the typed text exactly matches a known suggestion (case-insensitive)
-            bool exactMatch = _allSuggestionStrings.Any(s => s.Equals(query, StringComparison.OrdinalIgnoreCase));
+            // Enable submit if the typed text matches a known suggestion (exact or normalized)
+            bool exactMatch = _allSuggestionStrings.Any(s =>
+                s.Equals(query, StringComparison.OrdinalIgnoreCase) ||
+                NormalizeForSearch(s).Equals(NormalizeForSearch(query), StringComparison.OrdinalIgnoreCase));
             SubmitGuessButton.IsEnabled = exactMatch;
+        }
+
+        private string NormalizeForSearch(string input)
+        {
+            if (string.IsNullOrEmpty(input)) return string.Empty;
+            return input
+                .Replace("'", "")
+                .Replace("’", "")
+                .Replace("‘", "")
+                .Replace("`", "")
+                .Replace("-", "")
+                .Replace(" ", "");
         }
 
         private void SuggestionsListBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (SuggestionsListBox.SelectedItem is string selected)
             {
-                GuessTextBox.Text = selected;
-                SuggestionsBorder.Visibility = Visibility.Collapsed;
-                SubmitGuessButton.IsEnabled = true;
-                GuessTextBox.Focus();
-                // Move caret to end
-                GuessTextBox.CaretIndex = GuessTextBox.Text.Length;
+                SuggestionsListBox.ScrollIntoView(selected);
             }
         }
 
-        private void GuessTextBox_KeyDown(object sender, KeyEventArgs e)
+        private void SelectSuggestion(string selected)
+        {
+            GuessTextBox.Text = selected;
+            SuggestionsBorder.Visibility = Visibility.Collapsed;
+            SubmitGuessButton.IsEnabled = true;
+            GuessTextBox.Focus();
+            GuessTextBox.CaretIndex = GuessTextBox.Text.Length;
+        }
+
+        private bool IsMatch(string text, string query)
+        {
+            if (string.IsNullOrEmpty(text) || string.IsNullOrEmpty(query)) return false;
+
+            // Direct substring match
+            if (text.Contains(query, StringComparison.OrdinalIgnoreCase)) return true;
+
+            // Flexible normalized match (ignores apostrophes, quotes, hyphens, and spaces)
+            string normText = NormalizeForSearch(text);
+            string normQuery = NormalizeForSearch(query);
+
+            return normText.Contains(normQuery, StringComparison.OrdinalIgnoreCase);
+        }
+
+        private void GuessTextBox_PreviewKeyDown(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Enter)
             {
-                if (SubmitGuessButton.IsEnabled)
+                // If suggestions are visible and an item is highlighted, select it
+                if (SuggestionsBorder.Visibility == Visibility.Visible && SuggestionsListBox.SelectedItem is string selectedItem)
+                {
+                    SelectSuggestion(selectedItem);
+                    e.Handled = true;
+                }
+                else if (SubmitGuessButton.IsEnabled)
                 {
                     SubmitGuessButton_Click(sender, e);
                     e.Handled = true;
@@ -357,22 +395,50 @@ namespace ClipClue.Pages.Play
                     }
                     if (SuggestionsListBox.SelectedItem is string selected)
                     {
-                        GuessTextBox.Text = selected;
-                        SuggestionsBorder.Visibility = Visibility.Collapsed;
-                        SubmitGuessButton.IsEnabled = true;
-                        GuessTextBox.CaretIndex = GuessTextBox.Text.Length;
+                        SelectSuggestion(selected);
                         e.Handled = true;
                     }
+                }
+            }
+            else if (e.Key == Key.Escape)
+            {
+                if (SuggestionsBorder.Visibility == Visibility.Visible)
+                {
+                    SuggestionsBorder.Visibility = Visibility.Collapsed;
+                    GuessTextBox.Focus();
+                    e.Handled = true;
                 }
             }
             else if (e.Key == Key.Down)
             {
                 if (SuggestionsBorder.Visibility == Visibility.Visible && SuggestionsListBox.Items.Count > 0)
                 {
-                    SuggestionsListBox.Focus();
-                    if (SuggestionsListBox.SelectedIndex < 0)
+                    int nextIndex = SuggestionsListBox.SelectedIndex + 1;
+                    if (nextIndex >= SuggestionsListBox.Items.Count)
                     {
-                        SuggestionsListBox.SelectedIndex = 0;
+                        nextIndex = 0; // Wrap around to top
+                    }
+                    SuggestionsListBox.SelectedIndex = nextIndex;
+                    if (SuggestionsListBox.SelectedItem != null)
+                    {
+                        SuggestionsListBox.ScrollIntoView(SuggestionsListBox.SelectedItem);
+                    }
+                    e.Handled = true;
+                }
+            }
+            else if (e.Key == Key.Up)
+            {
+                if (SuggestionsBorder.Visibility == Visibility.Visible && SuggestionsListBox.Items.Count > 0)
+                {
+                    int prevIndex = SuggestionsListBox.SelectedIndex - 1;
+                    if (prevIndex < 0)
+                    {
+                        prevIndex = SuggestionsListBox.Items.Count - 1; // Wrap around to bottom
+                    }
+                    SuggestionsListBox.SelectedIndex = prevIndex;
+                    if (SuggestionsListBox.SelectedItem != null)
+                    {
+                        SuggestionsListBox.ScrollIntoView(SuggestionsListBox.SelectedItem);
                     }
                     e.Handled = true;
                 }
@@ -385,11 +451,7 @@ namespace ClipClue.Pages.Play
             {
                 if (SuggestionsListBox.SelectedItem is string selected)
                 {
-                    GuessTextBox.Text = selected;
-                    SuggestionsBorder.Visibility = Visibility.Collapsed;
-                    SubmitGuessButton.IsEnabled = true;
-                    GuessTextBox.Focus();
-                    GuessTextBox.CaretIndex = GuessTextBox.Text.Length;
+                    SelectSuggestion(selected);
                     e.Handled = true;
                 }
             }
@@ -447,12 +509,19 @@ namespace ClipClue.Pages.Play
             string guess = GuessTextBox.Text?.Trim() ?? string.Empty;
             if (string.IsNullOrEmpty(guess)) return;
 
-            // Validate it is a known suggestion
-            if (!_allSuggestionStrings.Any(s => s.Equals(guess, StringComparison.OrdinalIgnoreCase))) {
+            // Validate and find matching suggestion (exact or normalized)
+            var matchedSuggestion = _allSuggestionStrings.FirstOrDefault(s =>
+                s.Equals(guess, StringComparison.OrdinalIgnoreCase) ||
+                NormalizeForSearch(s).Equals(NormalizeForSearch(guess), StringComparison.OrdinalIgnoreCase));
+
+            if (matchedSuggestion == null)
+            {
                 FeedbackText.Text = "Please select a suggestion from the list.";
                 FeedbackText.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#DC2626"));
                 return;
             }
+
+            guess = matchedSuggestion;
 
             _hasGuessedThisRound = true;
             StopPlayback();

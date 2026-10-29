@@ -165,14 +165,14 @@
 
                         <Border Background="{DynamicResource BackgroundBrush}" BorderBrush="{DynamicResource BorderBrushKey}" BorderThickness="1" CornerRadius="10" Padding="4">
                             <TextBox x:Name="GuessTextBox" 
-                                     FontSize="15" 
-                                     Padding="12,10" 
-                                     Background="Transparent" 
-                                     BorderThickness="0"
-                                     VerticalContentAlignment="Center"
-                                     TextChanged="GuessTextBox_TextChanged"
-                                     KeyDown="GuessTextBox_KeyDown"
-                                     IsEnabled="False"/>
+                                    FontSize="15" 
+                                    Padding="12,10" 
+                                    Background="Transparent" 
+                                    BorderThickness="0"
+                                    VerticalContentAlignment="Center"
+                                    TextChanged="GuessTextBox_TextChanged"
+                                    PreviewKeyDown="GuessTextBox_PreviewKeyDown"
+                                    IsEnabled="False"/>
                         </Border>
 
                         <!-- Autocomplete Suggestions Dropdown -->
