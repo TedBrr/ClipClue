@@ -1,6 +1,6 @@
 # ClipClue
 
-A game where you guess the title of a song from an audio clip
+A game where you guess the title or filename of an MP3 based off of a clip of a portion of the file
 
 Installed Packages (Via NuGet):  
 "Microsoft.EntityFrameworkCore.Sqlite" | version: 10.0.13 | For SQLite databases  
